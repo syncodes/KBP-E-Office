@@ -23,11 +23,8 @@ button { color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #9bd4c5; outline-offset: 2px; }
 .app-shell { min-height: 100vh; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; flex-direction: column; width: 238px; padding: 23px 15px 14px; color: #ecf4f1; background: #173d36; }
-.brand { display: flex; align-items: center; gap: 10px; height: 45px; padding: 0 10px; color: inherit; text-decoration: none; }
-.brand-mark { display: flex; align-items: end; gap: 3px; width: 31px; height: 31px; padding: 5px; border: 1px solid #7db2a4; border-radius: 8px; background: #21564b; }
-.brand-mark span { width: 5px; border-radius: 2px 2px 1px 1px; background: #a9d8c8; }
-.brand-mark span:nth-child(1) { height: 11px; }.brand-mark span:nth-child(2) { height: 18px; }.brand-mark span:nth-child(3) { height: 14px; }
-.brand-copy { display: grid; line-height: 1; }.brand-copy strong { font-size: 15px; letter-spacing: 1.5px; }.brand-copy small { margin-top: 5px; color: #a8c9c0; font-size: 8px; font-weight: 700; letter-spacing: 1.7px; }
+.brand { display: flex; align-items: center; min-height: 45px; padding: 0 4px; color: inherit; text-decoration: none; }
+.brand-logo { display: block; width: 190px; max-width: 100%; height: auto; }
 .workspace-switcher { display: flex; align-items: center; gap: 10px; margin: 30px 0 28px; padding: 10px; border: 1px solid #355a52; border-radius: 7px; background: #20483f; }
 .workspace-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 5px; color: #16483d; background: #c8dfd6; font-family: Georgia, serif; font-size: 18px; }
 .workspace-switcher > span:nth-child(2), .profile-copy { display: grid; min-width: 0; gap: 3px; }.workspace-switcher strong, .profile-copy strong { overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }.workspace-switcher small, .profile-copy small { color: #afc8c0; font-size: 10px; }.workspace-switcher .chevron { margin-left: auto; color: #b4cbc4; }
@@ -149,9 +146,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .auth-screen { display: grid; min-height: 100vh; padding: 24px; place-items: center; background: radial-gradient(circle at 50% 0, #e5f0ea, transparent 42%), #f3f5f4; }
 .auth-card { width: min(440px, 100%); padding: 34px 38px; border: 1px solid #e1e8e4; border-radius: 9px; background: white; box-shadow: 0 20px 70px #173a3012; }
 .auth-brand { margin-bottom: 30px; color: #173d36; }
-.auth-brand .brand-mark { border-color: #b7d1c5; background: #e8f3ed; }
-.auth-brand .brand-mark span { background: #317b63; }
-.auth-brand .brand-copy small { color: #77968a; }
+.auth-brand .brand-logo { width: 240px; }
 .auth-card h1 { margin: 11px 0 5px; color: #1f302c; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 400; }
 .auth-intro { margin: 0 0 22px; color: #7d8985; font-size: 11px; line-height: 1.5; }
 .auth-card form { display: grid; }
