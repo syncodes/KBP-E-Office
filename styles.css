@@ -145,8 +145,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 [hidden] { display: none !important; }
 .auth-screen { display: grid; min-height: 100vh; padding: 24px; place-items: center; background: radial-gradient(circle at 50% 0, #e5f0ea, transparent 42%), #f3f5f4; }
 .auth-card { width: min(440px, 100%); padding: 34px 38px; border: 1px solid #e1e8e4; border-radius: 9px; background: white; box-shadow: 0 20px 70px #173a3012; }
-.auth-brand { margin-bottom: 30px; color: #173d36; }
-.auth-brand .brand-logo { width: 240px; }
+.auth-brand { margin-bottom: 16px; color: #173d36; }
+.auth-brand .brand-logo { width: 190px; }
 .auth-card h1 { margin: 11px 0 5px; color: #1f302c; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 400; }
 .auth-intro { margin: 0 0 22px; color: #7d8985; font-size: 11px; line-height: 1.5; }
 .auth-card form { display: grid; }
