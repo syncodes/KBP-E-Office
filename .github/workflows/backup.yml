@@ -1,0 +1,76 @@
+name: Daily site backup
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create dated backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          date_stamp=$(date -u +%F)
+          archive_name="kbp-e-office-${date_stamp}.zip"
+
+          rm -rf /tmp/backup-work
+          mkdir -p /tmp/backup-work
+          zip -r "/tmp/backup-work/$archive_name" \
+            . \
+            -x "./.git/*" "./.github/*"
+
+          sha256sum "/tmp/backup-work/$archive_name" \
+            | sed "s#  /tmp/backup-work/##" \
+            > "/tmp/backup-work/$archive_name.sha256"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin backups:backups 2>/dev/null || git branch backups
+          git switch backups
+
+          mkdir -p "daily/$date_stamp"
+          cp "/tmp/backup-work/$archive_name" "daily/$date_stamp/"
+          cp "/tmp/backup-work/$archive_name.sha256" "daily/$date_stamp/"
+          cp "/tmp/backup-work/$archive_name" "latest.zip"
+          cp "/tmp/backup-work/$archive_name.sha256" "latest.sha256"
+
+          cutoff=$(date -u -d "90 days ago" +%F)
+          for directory in daily/*-*-*; do
+            if [ -d "$directory" ] && [ "$(basename "$directory")" \< "$cutoff" ]; then
+              rm -rf "$directory"
+            fi
+          done
+
+          if git status --porcelain | grep -q .; then
+            git add -A
+            git commit -m "Automated backup $date_stamp"
+            git push origin backups
+          fi
+
+      - name: Preserve archive as workflow artifact
+        shell: bash
+        run: |
+          date_stamp=$(date -u +%F)
+          mkdir -p backup-artifact
+          cp "/tmp/backup-work/kbp-e-office-${date_stamp}.zip" backup-artifact/
+          cp "/tmp/backup-work/kbp-e-office-${date_stamp}.zip.sha256" backup-artifact/
+
+      - name: Upload 90-day artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kbp-e-office-backup-${{ github.run_id }}
+          path: backup-artifact/
+          retention-days: 90
