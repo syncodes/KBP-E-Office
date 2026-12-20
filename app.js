@@ -923,7 +923,7 @@ async function openDocumentPreview(bill, fileName, documentId, documentLabel, do
       frame.innerHTML = `<div class="document-preview-empty">${escapeHtml(error.message || "Could not load document preview.")}</div>`;
     }
   } else {
-    const previewHtml = `<html><head><title>${escapeHtml(documentLabel || fileName)}</title><style>body{font-family:Arial,sans-serif;margin:42px;color:#273932}h1{font-size:24px;border-bottom:1px solid #dfe7e2;padding-bottom:12px}.meta{color:#728078;font-size:14px}.body{margin-top:30px;line-height:1.7}.stamp{margin-top:40px;padding:12px;border:1px solid #dfe7e2;background:#f7faf8}</style></head><body><h1>${escapeHtml(documentLabel || fileName)}</h1><p class="meta">${escapeHtml(documentMeta || "")}</p><div class="body">KBP E-Office supporting bill document.<br>Bill reference: ${escapeHtml(bill.id)}<br>Vendor: ${escapeHtml(bill.vendor)}<br>Invoice: ${escapeHtml(bill.invoice)}</div><div class="stamp">Prototype document preview · Recorded bill file</div></body></html>`;
+    const previewHtml = `<html><head><title>${escapeHtml(documentLabel || fileName)}</title><style>body{font-family:Arial,sans-serif;margin:42px;color:#273932}h1{font-size:24px;border-bottom:1px solid #dfe7e2;padding-bottom:12px}.meta{color:#728078;font-size:14px}.body{margin-top:30px;line-height:1.7}.stamp{margin-top:40px;padding:12px;border:1px solid #dfe7e2;background:#f7faf8}</style></head><body><h1>${escapeHtml(documentLabel || fileName)}</h1><p class="meta">${escapeHtml(documentMeta || "")}</p><div class="body">KBP E-Office supporting bill document.<br>Bill reference: ${escapeHtml(bill.id)}<br>Client: ${escapeHtml(bill.vendor)}<br>Invoice: ${escapeHtml(bill.invoice)}</div><div class="stamp">Prototype document preview · Recorded bill file</div></body></html>`;
     frame.innerHTML = `<iframe title="${escapeHtml(documentLabel || fileName)} preview" srcdoc="${escapeHtml(previewHtml)}"></iframe>`;
   }
   modal.showModal();
@@ -937,7 +937,7 @@ document.querySelector("#download-document-preview").addEventListener("click", (
   if (modal.dataset.documentId) downloadBillFile(bill, modal.dataset.documentId);
   else {
     const title = modal.dataset.fileName || "bill-document";
-    const html = `<html><body style="font-family:Arial;padding:40px"><h1>${escapeHtml(title)}</h1><p>Bill reference: ${escapeHtml(bill.id)}</p><p>Vendor: ${escapeHtml(bill.vendor)}</p><p>Invoice: ${escapeHtml(bill.invoice)}</p></body></html>`;
+    const html = `<html><body style="font-family:Arial;padding:40px"><h1>${escapeHtml(title)}</h1><p>Bill reference: ${escapeHtml(bill.id)}</p><p>Client: ${escapeHtml(bill.vendor)}</p><p>Invoice: ${escapeHtml(bill.invoice)}</p></body></html>`;
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     const link = document.createElement("a");
     link.href = url;
@@ -964,7 +964,7 @@ document.querySelector("#save-master-edit").addEventListener("click", () => {
   const invoice = document.querySelector("#edit-invoice").value.trim();
   const amount = Number(document.querySelector("#edit-amount").value);
   if (!bill || !vendor || !invoice || !Number.isFinite(amount) || amount < 0) {
-    showToast("Enter valid vendor, invoice, and amount values.", true);
+    showToast("Enter valid client, invoice, and amount values.", true);
     return;
   }
   bill.vendor = vendor;
@@ -1331,7 +1331,7 @@ document.querySelector("#sort-button").addEventListener("click", (event) => { so
 document.querySelector("#refresh-button").addEventListener("click", () => { render(); showToast("Bill register refreshed."); });
 document.querySelector("#filter-button").addEventListener("click", () => { urgencyFilter = urgencyFilter === "urgent" ? "all" : "urgent"; document.querySelectorAll(".segment").forEach((segment) => segment.classList.toggle("active", segment.dataset.urgency === urgencyFilter)); renderList(); });
 document.querySelector("#export-button").addEventListener("click", () => {
-  const rows = [["Bill reference", "Vendor", "Invoice", "Amount (INR)", "Stage", "Status"], ...state.bills.map((bill) => [bill.id, bill.vendor, bill.invoice, bill.amount, getStageLabel(bill.stage), bill.status])];
+  const rows = [["Bill reference", "Client", "Invoice", "Amount (INR)", "Stage", "Status"], ...state.bills.map((bill) => [bill.id, bill.vendor, bill.invoice, bill.amount, getStageLabel(bill.stage), bill.status])];
   const csv = rows.map((row) => row.map((field) => `"${String(field).replaceAll('"', '""')}"`).join(",")).join("\r\n");
   const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); link.download = "kbp-bill-register.csv"; link.click(); URL.revokeObjectURL(link.href); showToast("Bill register exported as CSV.");
 });
