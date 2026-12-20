@@ -291,3 +291,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .heading-actions .button { min-height: 34px; padding: 0 9px; font-size: 9px; }
   .decision-actions .button { flex: 1 1 125px; }
 }
+
+.pending-approvals-panel { margin-bottom: 18px; }
+.pending-login-list { display: grid; gap: 10px; }
+.pending-login-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid #e4eae6; border-radius: 10px; background: #fff; }
+.pending-login-row > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.pending-login-row strong { color: #263b32; font-size: 13px; }
+.pending-login-row small { color: #748179; font-size: 11px; }
+.pending-login-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+.pending-login-actions .button { min-height: 34px; padding: 0 12px; }
+@media (max-width: 520px) {
+  .pending-login-row { align-items: flex-start; flex-direction: column; }
+  .pending-login-actions { width: 100%; }
+  .pending-login-actions .button { flex: 1; }
+}

@@ -1,7 +1,6 @@
 const DEFAULT_STAGES = ["Dispatch", "HR", "Surveyor", "Purchase Incharge", "HOD (Bill)", "Reval", "PMX", "GM (F)", "KT MPL", "VP (O)", "Project Officer", "Colliery Surveyor", "Manager", "Unit Finance", "Area Survey Officer", "SO Mining", "Area Finance"];
 const OPENING_STAGES = DEFAULT_STAGES.slice(0, 4);
 const APPROVAL_STAGE_START = OPENING_STAGES.length;
-const APPROVAL_ROUTE_STORAGE_KEY = "kbp-eoffice-approval-route-v1";
 const REQUIRED_DOCUMENTS = [
   { id: "lpc-kbp", name: "LPC KBP" },
   { id: "lpc-relit", name: "LPC RELIT" },
@@ -31,12 +30,8 @@ const REQUIRED_DOCUMENTS = [
   { id: "sap-entry", name: "SAP Entry" }
 ];
 const ROLE_TO_STAGE = { "Dispatch": 0, "HR": 1, "Surveyor": 2, "Purchase Incharge": 3, "HOD (Bill)": 4, "Reval Desk": 5, "PMX": 6, "GM (F)": 7, "KT MPL": 8, "VP (O)": 9, "Project Officer": 10, "Colliery Surveyor": 11, "Manager": 12, "Unit Finance": 13, "Area Survey Officer": 14, "SO Mining": 15, "Area Finance": 16 };
-const AUTH_STORAGE_KEY = "kbp-eoffice-auth-v1";
-const AUTH_SESSION_KEY = "kbp-eoffice-session-v1";
-const PASSWORD_ITERATIONS = 150000;
 const DEFAULT_ROLES = [{ name: "Master User", stage: null, builtIn: true }, ...Object.entries(ROLE_TO_STAGE).map(([name, stage]) => ({ name, stage, builtIn: true }))];
 const STAGE_REVIEWERS = ["A. Mishra", "N. Rao", "S. Mehta", "R. Kumar", "P. Das", "Arun Sinha", "M. Khanna", "S. Verma", "R. Nair", "V. Rao", "Project Officer", "Colliery Surveyor", "Manager", "Unit Finance", "Area Survey Officer", "SO Mining", "Area Finance"];
-const DOCUMENT_DB_NAME = "kbp-eoffice-bill-documents-v1";
 const seedBills = [
   { id: "KEP/26-27/0418", vendor: "Eastern Coal Handling Pvt. Ltd.", amount: 1248650, invoice: "ECH/INV/2026/1184", workOrder: "WO/KBP/24-25/083", period: "01–15 Dec 2026", received: "Today, 10:42 AM", age: "2h ago", stage: 5, priority: "Urgent", status: "pending", gst: "18% · ₹1,90,471", department: "Coal Handling Plant", costCentre: "KBP-CHP-04", poValue: "₹38,40,000", priorPaid: "₹26,10,000", quantity: "842.60 MT", rate: "₹1,482 / MT", taxInvoice: "ECH_INV_1184.pdf", measurement: "MBook_Dec_01-15.pdf", dispatch: "Dispatch_Slip_4418.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/24-25/083 · valid through Mar 2027", done: true }, { label: "Quantity reconciliation", detail: "842.60 MT · dispatch slips attached", done: true }, { label: "Tax invoice & GST details", detail: "GSTIN verified · tax breakup matches", done: true }, { label: "Measurement book certification", detail: "Surveyor sign-off recorded", done: true }, { label: "Budget head confirmation", detail: "Finance allocation check required", done: false }], comments: [{ initials: "RK", name: "R. Kumar", role: "Purchase Incharge", time: "Today, 9:18 AM", text: "Rate verified against the current contract. Please confirm the budget head before forwarding." }, { initials: "SM", name: "S. Mehta", role: "Surveyor", time: "Yesterday, 4:32 PM", text: "Measured quantity of 842.60 MT matches the weighbridge slips and site register." }], activity: [{ stage: "Bill received at Reval Desk", detail: "Forwarded by HOD (Bill) for rate and financial scrutiny.", actor: "HOD (Bill) · P. Das", time: "Today, 10:42 AM", done: true }, { stage: "HOD (Bill) review completed", detail: "Cross-functional inputs consolidated for finance verification.", actor: "HOD (Bill) · P. Das", time: "Today, 9:55 AM", done: true }, { stage: "Quantity certified", detail: "Survey quantity matched with the attached measurement book.", actor: "Surveyor · S. Mehta", time: "Yesterday, 4:32 PM", done: true }, { stage: "Rate confirmed", detail: "Rate checked against the active purchase order.", actor: "Purchase Incharge · R. Kumar", time: "Yesterday, 2:08 PM", done: true }] },
   { id: "KEP/26-27/0416", vendor: "Bharat Industrial Fuels Ltd.", amount: 896420, invoice: "BIF/2026-27/076", workOrder: "WO/KBP/25-26/019", period: "01–30 Nov 2026", received: "Today, 9:05 AM", age: "3h ago", stage: 5, priority: "Normal", status: "pending", gst: "18% · ₹1,36,740", department: "Plant & Equipment", costCentre: "KBP-PLT-02", poValue: "₹22,75,000", priorPaid: "₹12,48,000", quantity: "604.33 KL", rate: "₹1,248 / KL", taxInvoice: "BIF_076_TaxInvoice.pdf", measurement: "Fuel_Consumption_Nov.pdf", dispatch: "Tank_Receipt_Log.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/25-26/019 · active contract", done: true }, { label: "Quantity reconciliation", detail: "604.33 KL · tank log reconciled", done: true }, { label: "Tax invoice & GST details", detail: "Invoice details verified", done: true }, { label: "Measurement book certification", detail: "Plant log certified by site in-charge", done: true }, { label: "Budget head confirmation", detail: "Allocation confirmed", done: true }], comments: [{ initials: "AM", name: "A. Mishra", role: "HOD (Bill)", time: "Today, 9:05 AM", text: "All supporting certificates are in place. Please complete final financial scrutiny." }], activity: [{ stage: "Bill received at Reval Desk", detail: "Forwarded by HOD (Bill) for final financial scrutiny.", actor: "HOD (Bill) · P. Das", time: "Today, 9:05 AM", done: true }, { stage: "Bill certified by Dispatch", detail: "Fuel receipt and plant log attached.", actor: "Dispatch · A. Mishra", time: "Yesterday, 3:10 PM", done: true }] },
@@ -44,31 +39,21 @@ const seedBills = [
   { id: "KEP/26-27/0398", vendor: "Mehta Equipment Services", amount: 238900, invoice: "MES/2026/885", workOrder: "WO/KBP/25-26/064", period: "October 2026", received: "18 Dec 2026", age: "3d ago", stage: 0, priority: "Normal", status: "returned", returnTarget: 0, returnReason: "Please attach the signed equipment downtime log and correct the service period on page 2.", gst: "18% · ₹36,442", department: "Heavy Equipment", costCentre: "KBP-HEM-07", poValue: "₹12,10,000", priorPaid: "₹7,20,000", quantity: "184.00 hours", rate: "₹1,300 / hr", taxInvoice: "MES_885.pdf", measurement: "Service_Log_Draft.pdf", dispatch: "Equipment_Entry.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/25-26/064 · active contract", done: true }, { label: "Quantity reconciliation", detail: "Downtime log signature required", done: false }, { label: "Tax invoice & GST details", detail: "Service period correction required", done: false }, { label: "Measurement book certification", detail: "Pending corrected supporting record", done: false }, { label: "Budget head confirmation", detail: "Awaiting Dispatch review", done: false }], comments: [{ initials: "PD", name: "P. Das", role: "HOD (Bill)", time: "18 Dec, 3:16 PM", text: "Please attach the signed equipment downtime log and correct the service period on page 2." }], activity: [{ stage: "Returned to Dispatch", detail: "Bill sent back for supporting log and service-period correction.", actor: "HOD (Bill) · P. Das", time: "18 Dec, 3:16 PM", done: true }, { stage: "Bill received at HOD (Bill)", detail: "Cross-functional verification completed.", actor: "HOD (Bill) · P. Das", time: "18 Dec, 2:30 PM", done: true }] }
 ];
 
-const STORAGE_KEY = "kbp-eoffice-bill-workflow-v1";
 function loadApprovalRoute() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(APPROVAL_ROUTE_STORAGE_KEY));
-    const names = Array.isArray(saved) ? saved : saved?.stages;
-    const valid = Array.isArray(names) && names.length === DEFAULT_STAGES.length - APPROVAL_STAGE_START
-      && names.every((stage) => typeof stage === "string" && stage.trim())
-      && new Set([...OPENING_STAGES, ...names].map((stage) => stage.trim().toLocaleLowerCase())).size === OPENING_STAGES.length + names.length;
-    if (valid) {
-      const cleanNames = names.map((stage) => stage.trim());
-      const reviewers = Array.isArray(saved?.reviewers) && saved.reviewers.length === cleanNames.length
-        && saved.reviewers.every((reviewer) => typeof reviewer === "string" && reviewer.trim())
-        ? saved.reviewers
-        : cleanNames.map((stage) => STAGE_REVIEWERS[DEFAULT_STAGES.indexOf(stage)] || stage);
-      return { names: cleanNames, reviewers };
-    }
-  } catch { /* Use the built-in route when no saved route is available. */ }
   return { names: DEFAULT_STAGES.slice(APPROVAL_STAGE_START), reviewers: STAGE_REVIEWERS.slice(APPROVAL_STAGE_START) };
 }
 const savedApprovalRoute = loadApprovalRoute();
 let STAGES = [...OPENING_STAGES, ...savedApprovalRoute.names];
 let stageReviewers = [...STAGE_REVIEWERS.slice(0, APPROVAL_STAGE_START), ...savedApprovalRoute.reviewers];
 let state = loadState();
-let authData = loadAuthData();
+let authData = { users: [], roles: DEFAULT_ROLES.map((role) => ({ ...role })) };
 let activeUser = null;
+let csrfToken = "";
+let stateVersion = 0;
+let needsSetup = false;
+let pendingApprovalTimer = null;
+let pendingRequestRefresh = null;
+let stateSaveQueue = Promise.resolve();
 let routeDraft = [];
 let selectedId = state.bills.find((bill) => bill.status === "pending")?.id || state.bills[0]?.id;
 let currentView = "queue";
@@ -77,67 +62,80 @@ let activeTab = "summary";
 let searchTerm = "";
 let sortNewest = true;
 
-function loadAuthData() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
-    if (saved && Array.isArray(saved.users) && Array.isArray(saved.roles)) {
-      return {
-        ...saved,
-        roles: saved.roles.map((role) => ({
-          ...role,
-          builtIn: role.builtIn === true || DEFAULT_ROLES.some((defaultRole) => defaultRole.name === role.name && defaultRole.stage === role.stage)
-        }))
-      };
-    }
-  } catch { /* Start with first-time account setup when auth storage is empty or invalid. */ }
-  return { users: [], roles: DEFAULT_ROLES.map((role) => ({ ...role })) };
-}
-
-function persistAuthData() {
-  try {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-    return true;
-  } catch (error) {
-    showToast(`Could not save account settings: ${error.message || "browser storage error"}.`, true);
-    return false;
-  }
-}
-
 function randomId() {
   return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function encodeBytes(bytes) {
-  return btoa(String.fromCharCode(...bytes));
+async function apiRequest(action, { method = "GET", body, formData, query = {}, raw = false, csrf = true } = {}) {
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (method !== "GET" && csrf && csrfToken) headers["X-CSRF-Token"] = csrfToken;
+  const search = new URLSearchParams({ action, ...query });
+  const response = await fetch(`api.php?${search}`, {
+    method,
+    credentials: "same-origin",
+    headers,
+    body: formData || (body === undefined ? undefined : JSON.stringify(body))
+  });
+  if (raw) {
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || `Server error (${response.status}).`);
+    }
+    return response;
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || `Server error (${response.status}).`);
+  return result;
 }
 
-function decodeBytes(value) {
-  return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
-}
-
-async function hashPassword(password, salt) {
-  if (!globalThis.crypto?.subtle) throw new Error("Secure password hashing is unavailable in this browser context.");
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: decodeBytes(salt), iterations: PASSWORD_ITERATIONS, hash: "SHA-256" }, key, 256);
-  return encodeBytes(new Uint8Array(bits));
-}
-
-async function createPasswordRecord(password) {
-  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
-  const salt = encodeBytes(saltBytes);
-  return { salt, passwordHash: await hashPassword(password, salt) };
+function applyServerData(data) {
+  csrfToken = data.csrfToken || "";
+  stateVersion = Number(data.stateVersion || 1);
+  activeUser = data.user;
+  authData = {
+    users: Array.isArray(data.authData?.users) ? data.authData.users : [],
+    roles: Array.isArray(data.authData?.roles) && data.authData.roles.length
+      ? data.authData.roles.map((role) => ({
+        ...role,
+        builtIn: role.builtIn === true || DEFAULT_ROLES.some((defaultRole) => defaultRole.name === role.name && defaultRole.stage === role.stage)
+      }))
+      : DEFAULT_ROLES.map((role) => ({ ...role }))
+  };
+  if (data.state && Array.isArray(data.state.bills)) state = data.state;
+  const route = data.route || {};
+  const routeNames = Array.isArray(route.stages) ? route.stages : savedApprovalRoute.names;
+  const routeReviewers = Array.isArray(route.reviewers) ? route.reviewers : savedApprovalRoute.reviewers;
+  if (routeNames.length === DEFAULT_STAGES.length - APPROVAL_STAGE_START) {
+    STAGES = [...OPENING_STAGES, ...routeNames];
+    stageReviewers = [...STAGE_REVIEWERS.slice(0, APPROVAL_STAGE_START), ...routeReviewers];
+  }
+  state.role = data.user?.role || state.role;
 }
 
 function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.bills?.length) return { ...saved, role: saved.role || "Reval Desk" };
-  } catch { /* Start with the sample register when storage is unavailable. */ }
   return { bills: seedBills, role: "Reval Desk" };
 }
 
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast("Browser storage is unavailable; changes will not persist.", true); }
+  if (!activeUser) return Promise.resolve(false);
+  const snapshot = JSON.parse(JSON.stringify(state));
+  const syncStatus = document.querySelector("#sync-status");
+  if (syncStatus) syncStatus.textContent = "Saving changes to server…";
+  stateSaveQueue = stateSaveQueue.then(async () => {
+    const result = await apiRequest("save-state", {
+      method: "POST",
+      body: { state: snapshot, version: stateVersion }
+    });
+    stateVersion = Number(result.version);
+    if (syncStatus) syncStatus.textContent = "Saved to server";
+    return true;
+  }).catch((error) => {
+    if (syncStatus) syncStatus.textContent = "Not saved — refresh before retrying";
+    showToast(`Could not save changes to the server: ${error.message || "database error"}.`, true);
+    return false;
+  });
+  return stateSaveQueue;
 }
 
 function escapeHtml(value = "") {
@@ -170,24 +168,14 @@ function getReturnRequest(bill) {
 }
 function isMaster() { return state.role === "Master User"; }
 function isMine(bill) { return isMaster() || (["pending", "returned", "changes-requested"].includes(bill.status) && bill.stage === getRoleStage()); }
-function openDocumentDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DOCUMENT_DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains("documents")) request.result.createObjectStore("documents", { keyPath: "id" });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-function saveDocumentFile(record) {
-  return openDocumentDatabase().then((database) => new Promise((resolve, reject) => {
-    const transaction = database.transaction("documents", "readwrite");
-    transaction.objectStore("documents").put(record);
-    transaction.oncomplete = () => { database.close(); resolve(); };
-    transaction.onerror = () => { database.close(); reject(transaction.error); };
-    transaction.onabort = () => { database.close(); reject(transaction.error); };
-  }));
+async function saveDocumentFile(record) {
+  const formData = new FormData();
+  formData.append("id", record.id);
+  formData.append("billId", record.billId);
+  formData.append("requiredDocumentId", record.requiredDocumentId || "");
+  formData.append("file", record.blob, record.name);
+  const response = await apiRequest("upload-document", { method: "POST", formData });
+  return { ...response.metadata, billId: record.billId };
 }
 async function saveActionAttachments(bill, fileList) {
   const files = Array.from(fileList || []);
@@ -198,31 +186,36 @@ async function saveActionAttachments(bill, fileList) {
   try {
     for (const file of files) {
       const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      const metadata = { id, name: file.name, size: file.size, type: file.type || "application/octet-stream", uploadedBy: currentUserName(), uploadedByRole: state.role, uploadedAt: nowTimestamp() };
-      await saveDocumentFile({ ...metadata, billId: bill.id, blob: file });
+      const metadata = await saveDocumentFile({ id, name: file.name, billId: bill.id, blob: file });
       attachments.push(metadata);
     }
   } catch (error) {
-    await Promise.all(attachments.map((file) => deleteDocumentFile(file.id).catch(() => undefined)));
+    const cleanupResults = await Promise.allSettled(attachments.map((file) => deleteDocumentFile(file.id)));
+    const cleanupFailure = cleanupResults.find((result) => result.status === "rejected");
+    if (cleanupFailure) throw new Error(`${error.message || "Upload failed"}; cleanup also failed: ${cleanupFailure.reason?.message || "server error"}`);
     throw error;
   }
   return attachments;
 }
-function getDocumentFile(id) {
-  return openDocumentDatabase().then((database) => new Promise((resolve, reject) => {
-    const request = database.transaction("documents", "readonly").objectStore("documents").get(id);
-    request.onsuccess = () => { database.close(); resolve(request.result); };
-    request.onerror = () => { database.close(); reject(request.error); };
-  }));
+async function cleanupActionAttachments(attachments) {
+  const results = await Promise.allSettled(attachments.map((file) => deleteDocumentFile(file.id)));
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure) {
+    showToast(`Could not clean up an unsaved attachment: ${failure.reason?.message || "server error"}.`, true);
+    return false;
+  }
+  return true;
+}
+async function getDocumentFile(id) {
+  const response = await apiRequest("download-document", { query: { id }, raw: true });
+  const header = response.headers.get("X-Document-Metadata");
+  if (!header) throw new Error("The document metadata is missing.");
+  const metadataBytes = Uint8Array.from(atob(header), (character) => character.charCodeAt(0));
+  const metadata = JSON.parse(new TextDecoder().decode(metadataBytes));
+  return { ...metadata, blob: await response.blob() };
 }
 function deleteDocumentFile(id) {
-  return openDocumentDatabase().then((database) => new Promise((resolve, reject) => {
-    const transaction = database.transaction("documents", "readwrite");
-    transaction.objectStore("documents").delete(id);
-    transaction.oncomplete = () => { database.close(); resolve(); };
-    transaction.onerror = () => { database.close(); reject(transaction.error); };
-    transaction.onabort = () => { database.close(); reject(transaction.error); };
-  }));
+  return apiRequest("delete-document", { method: "POST", body: { id } });
 }
 function formatFileSize(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -326,7 +319,7 @@ function renderDocuments(bill) {
       : canEdit ? `<label class="upload-button required-upload-button"><span>↑</span> Upload<input type="file" data-required-document-id="${escapeHtml(document.id)}" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png" /></label>` : "";
     return `<div class="document-row required-document-row"><span class="file-icon ${file ? "required-file-present" : "required-file-missing"}">${file ? escapeHtml((file.name.split(".").pop() || "FILE").slice(0, 4).toUpperCase()) : "—"}</span><span class="document-copy"><strong>${escapeHtml(document.name)}</strong><small>${fileDetail}</small></span><span class="document-status ${statusClass}">${statusLabel}</span><div class="required-document-actions">${actions}</div></div>`;
   }).join("");
-  return `<div class="subsection-title">Required documents <span class="review-stage-badge">${requiredUploadedCount}/${REQUIRED_DOCUMENTS.length} uploaded</span></div>${canEdit ? '<p class="required-documents-hint">Upload each file against its matching checklist item. PDF, Office, image, and text files up to 15 MB are accepted.</p>' : ""}<div class="document-list required-document-list">${requiredRows}</div><div class="document-note">Checklist files are stored in this browser. Production deployment should connect to the organization’s approved document repository.</div>`;
+  return `<div class="subsection-title">Required documents <span class="review-stage-badge">${requiredUploadedCount}/${REQUIRED_DOCUMENTS.length} uploaded</span></div>${canEdit ? '<p class="required-documents-hint">Upload each file against its matching checklist item. PDF, Office, image, and text files up to 15 MB are accepted.</p>' : ""}<div class="document-list required-document-list">${requiredRows}</div><div class="document-note">Checklist files are stored on the secured application server and are available to authorized users.</div>`;
 }
 
 function renderActivity(bill) {
@@ -380,7 +373,7 @@ function renderDetail() {
     ${renderDecision(bill)}`;
   panel.querySelectorAll("[data-tab]").forEach((tab) => tab.addEventListener("click", () => { activeTab = tab.dataset.tab; renderDetail(); }));
   panel.querySelectorAll("[data-show-tab]").forEach((button) => button.addEventListener("click", () => { activeTab = button.dataset.showTab; renderDetail(); }));
-  panel.querySelectorAll("[data-action]").forEach((button) => button.addEventListener("click", () => handleAction(button.dataset.action, button.dataset.file, button.dataset.documentId, button)));
+  panel.querySelectorAll("[data-action]").forEach((button) => button.addEventListener("click", async () => handleAction(button.dataset.action, button.dataset.file, button.dataset.documentId, button)));
   panel.querySelectorAll("[data-required-document-id]").forEach((input) => input.addEventListener("change", uploadRequiredDocument));
 }
 
@@ -404,6 +397,12 @@ function render() {
     document.querySelector("#page-description").textContent = description;
     document.querySelector("#list-title").textContent = currentView === "queue" ? "Assigned to me" : title;
   }
+  if (currentView === "users" && isMaster()) {
+    if (!pendingRequestRefresh) pendingRequestRefresh = setInterval(loadPendingRequests, 10000);
+  } else if (pendingRequestRefresh) {
+    clearInterval(pendingRequestRefresh);
+    pendingRequestRefresh = null;
+  }
   document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === currentView));
   renderList();
   renderDetail();
@@ -426,7 +425,41 @@ function renderUserManagement() {
     const isMasterRole = role.name === "Master User";
     return `<article class="role-card"><div><strong>${escapeHtml(role.name)}</strong><small>${role.stage === null ? "Master access · all bills" : `Workflow stage · ${escapeHtml(STAGES[role.stage] || "Unassigned")}`}</small></div><div class="role-card-footer"><span>${assignedCount} assigned account${assignedCount === 1 ? "" : "s"}</span><div class="role-card-actions"><button class="role-rename" data-role-action="rename" data-role-name="${escapeHtml(role.name)}" ${isMasterRole ? "disabled" : ""}>Rename</button><button class="role-remove" data-role-action="delete" data-role-name="${escapeHtml(role.name)}" ${role.builtIn || assignedCount ? "disabled" : ""}>Remove</button></div></div></article>`;
   }).join("");
+  loadPendingRequests();
 }
+
+async function loadPendingRequests() {
+  const list = document.querySelector("#pending-login-list");
+  if (!list || !isMaster()) return;
+  try {
+    const result = await apiRequest("pending-requests");
+    list.innerHTML = result.requests.length ? result.requests.map((request) => `
+      <article class="pending-login-row">
+        <div><strong>${escapeHtml(request.name)}</strong><small>${escapeHtml(request.username)} · ${escapeHtml(request.role)} · ${escapeHtml(displayTimestamp(request.requested_at))}</small></div>
+        <div class="pending-login-actions"><button class="button button-primary" data-login-decision="approve" data-request-id="${escapeHtml(request.request_id)}">Approve</button><button class="button button-secondary" data-login-decision="deny" data-request-id="${escapeHtml(request.request_id)}">Deny</button></div>
+      </article>`).join("") : '<p class="table-empty">No sign-in requests waiting for approval.</p>';
+  } catch (error) {
+    list.innerHTML = `<p class="table-empty">Could not load sign-in requests: ${escapeHtml(error.message || "server error")}</p>`;
+  }
+}
+
+document.querySelector("#pending-login-list").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-login-decision]");
+  if (!button || !isMaster()) return;
+  button.disabled = true;
+  try {
+    await apiRequest("review-request", {
+      method: "POST",
+      body: { requestId: button.dataset.requestId, decision: button.dataset.loginDecision }
+    });
+    showToast(button.dataset.loginDecision === "approve" ? "Sign-in request approved." : "Sign-in request denied.");
+    await loadPendingRequests();
+  } catch (error) {
+    button.disabled = false;
+    showToast(`Could not review sign-in request: ${error.message || "server error"}.`, true);
+  }
+});
+document.querySelector("#refresh-login-requests").addEventListener("click", loadPendingRequests);
 
 function renderApprovalRouteSettings() {
   const list = document.querySelector("#approval-route-list");
@@ -456,7 +489,7 @@ function openApprovalRouteSettings() {
   currentView = "settings";
 }
 
-function saveApprovalRoute() {
+async function saveApprovalRoute() {
   if (!isMaster()) {
     showToast("Only Master User can change the approval route.", true);
     return;
@@ -472,9 +505,6 @@ function saveApprovalRoute() {
   const reviewers = [...stageReviewers.slice(0, APPROVAL_STAGE_START), ...routeDraft.map((stage) => stage.reviewer)];
   const remapStage = (stage) => Number.isInteger(stage) ? (stageIndexMap.get(stage) ?? stage) : stage;
   let updatedState;
-  let routeValue;
-  let stateValue;
-  let authValue;
   try {
     updatedState = JSON.parse(JSON.stringify(state));
     updatedState.bills.forEach((bill) => {
@@ -493,49 +523,39 @@ function saveApprovalRoute() {
       ...authData,
       roles: authData.roles.map((role) => ({ ...role, stage: remapStage(role.stage) }))
     };
-    routeValue = JSON.stringify({ stages: names, reviewers: reviewers.slice(APPROVAL_STAGE_START) });
-    stateValue = JSON.stringify(updatedState);
-    authValue = JSON.stringify(updatedAuthData);
-
-    const keys = [APPROVAL_ROUTE_STORAGE_KEY, STORAGE_KEY, AUTH_STORAGE_KEY];
-    const values = [routeValue, stateValue, authValue];
-    const previousValues = keys.map((key) => localStorage.getItem(key));
-    try {
-      keys.forEach((key, index) => localStorage.setItem(key, values[index]));
-    } catch (error) {
-      let rollbackError = null;
-      keys.forEach((key, index) => {
-        try {
-          if (previousValues[index] === null) localStorage.removeItem(key);
-          else localStorage.setItem(key, previousValues[index]);
-        } catch (restoreError) {
-          rollbackError = rollbackError || restoreError;
-        }
-      });
-      if (rollbackError) throw new Error(`${error.message || "browser storage error"}; rollback also failed: ${rollbackError.message || "browser storage error"}`);
-      throw error;
-    }
-
+    await stateSaveQueue;
+    const result = await apiRequest("save-route", {
+      method: "POST",
+      body: {
+        route: { stages: names, reviewers: reviewers.slice(APPROVAL_STAGE_START) },
+        state: updatedState,
+        roles: updatedAuthData.roles,
+        version: stateVersion
+      }
+    });
     state = updatedState;
     authData = updatedAuthData;
+    stateVersion = Number(result.version);
     STAGES = [...OPENING_STAGES, ...names];
     stageReviewers = reviewers;
     routeDraft = STAGES.slice(APPROVAL_STAGE_START).map((name, offset) => ({ name, originalIndex: APPROVAL_STAGE_START + offset, reviewer: stageReviewers[APPROVAL_STAGE_START + offset] }));
     render();
     showToast("Approval route saved. Existing assignments are preserved.");
   } catch (error) {
-    showToast(`Could not save the approval route: ${error.message || "browser storage error"}.`, true);
+    showToast(`Could not save the approval route: ${error.message || "server error"}.`, true);
   }
 }
 
 function showAuthScreen() {
   document.querySelector("#app-shell").hidden = true;
   document.querySelector("#auth-screen").hidden = false;
-  const needsSetup = authData.users.length === 0;
   document.querySelector("#setup-form").hidden = !needsSetup;
   document.querySelector("#login-form").hidden = needsSetup;
   document.querySelector("#auth-title").textContent = needsSetup ? "Create your master account." : "Sign in to E-Office.";
-  document.querySelector("#auth-intro").textContent = needsSetup ? "Set up the first administrator account to get started." : "Use your assigned account to access the bill register.";
+  document.querySelector("#auth-intro").textContent = needsSetup ? "Create the first administrator account using the one-time setup token configured on the server." : "Every sign-in requires Master User approval.";
+  document.querySelector(".auth-notice").textContent = needsSetup
+    ? "First-time setup is only available with the private one-time token in the server configuration."
+    : "Your credentials are verified on the server. Access is granted only after a Master User approves the request.";
   if (needsSetup) document.querySelector("#setup-name").focus();
   else document.querySelector("#login-username").focus();
 }
@@ -543,19 +563,27 @@ function showAuthScreen() {
 function enterApp(user) {
   activeUser = user;
   state.role = user.role;
+  if (pendingApprovalTimer) {
+    clearInterval(pendingApprovalTimer);
+    pendingApprovalTimer = null;
+  }
   currentView = "queue";
   const first = state.bills.find(isMine);
   if (first) selectedId = first.id;
-  try { sessionStorage.setItem(AUTH_SESSION_KEY, user.id); } catch (error) { showToast(`Could not save this sign-in session: ${error.message || "browser storage error"}.`, true); }
   document.querySelector("#auth-screen").hidden = true;
   document.querySelector("#app-shell").hidden = false;
-  persist();
   render();
 }
 
-function logout() {
+async function logout() {
+  try {
+    if (csrfToken) await apiRequest("logout", { method: "POST", body: {} });
+  } catch (error) {
+    showToast(`Could not sign out securely: ${error.message || "server error"}.`, true);
+    return;
+  }
   activeUser = null;
-  try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (error) { showToast(`Could not clear this sign-in session: ${error.message || "browser storage error"}.`, true); }
+  csrfToken = "";
   document.querySelector("#login-form").reset();
   document.querySelector("#login-error").textContent = "";
   showAuthScreen();
@@ -563,16 +591,21 @@ function logout() {
 
 async function initializeAccess() {
   try {
-    const sessionUserId = sessionStorage.getItem(AUTH_SESSION_KEY);
-    const sessionUser = authData.users.find((user) => user.id === sessionUserId);
-    if (sessionUser) {
-      enterApp(sessionUser);
+    const status = await apiRequest("status");
+    needsSetup = status.needsSetup === true;
+    if (needsSetup) {
+      showAuthScreen();
       return;
     }
+    const data = await apiRequest("session");
+    applyServerData(data);
+    enterApp(data.user);
   } catch (error) {
-    showToast(`Could not read the sign-in session: ${error.message || "browser storage error"}.`, true);
+    if (!/sign in is required|session has expired/i.test(error.message || "")) {
+      document.querySelector("#login-error").textContent = error.message || "The secure sign-in service is unavailable.";
+    }
+    showAuthScreen();
   }
-  showAuthScreen();
 }
 
 function populateRoleSelect(select) {
@@ -594,7 +627,7 @@ function openUserForm(user = null) {
   passwordInput.value = "";
   passwordInput.placeholder = user ? "Leave blank to keep current password" : "";
   document.querySelector("#user-password-required").hidden = Boolean(user);
-  document.querySelector("#user-password-hint").textContent = user ? "Leave blank to keep the current password, or enter a new one (10+ characters)." : "Use at least 10 characters.";
+  document.querySelector("#user-password-hint").textContent = user ? "Leave blank to keep the current password, or enter a new one (12+ characters)." : "Use at least 12 characters.";
   document.querySelector("#user-modal").showModal();
 }
 
@@ -619,10 +652,11 @@ document.querySelector("#setup-form").addEventListener("submit", async (event) =
   const username = document.querySelector("#setup-username").value.trim();
   const password = document.querySelector("#setup-password").value;
   const confirmation = document.querySelector("#setup-confirm-password").value;
+  const bootstrapToken = document.querySelector("#setup-token").value.trim();
   const errorElement = document.querySelector("#setup-error");
   errorElement.textContent = "";
-  if (!name || username.length < 3 || password.length < 10) {
-    errorElement.textContent = "Enter a name, a user ID with at least 3 characters, and a password with at least 10 characters.";
+  if (!name || username.length < 3 || password.length < 12 || !bootstrapToken) {
+    errorElement.textContent = "Enter your name, a user ID with at least 3 characters, a password with at least 12 characters, and the one-time setup token.";
     return;
   }
   if (password !== confirmation) {
@@ -630,13 +664,22 @@ document.querySelector("#setup-form").addEventListener("submit", async (event) =
     return;
   }
   try {
-    const credentials = await createPasswordRecord(password);
-    authData.users.push({ id: randomId(), name, username, role: "Master User", ...credentials });
-    if (!persistAuthData()) {
-      authData = { users: [], roles: DEFAULT_ROLES.map((role) => ({ ...role })) };
-      return;
-    }
-    enterApp(authData.users[0]);
+    const data = await apiRequest("setup", {
+      method: "POST",
+      csrf: false,
+      body: {
+        bootstrapToken,
+        name,
+        username,
+        password,
+        roles: DEFAULT_ROLES,
+        route: { stages: savedApprovalRoute.names, reviewers: savedApprovalRoute.reviewers },
+        state: { bills: [], role: "Master User" }
+      }
+    });
+    document.querySelector("#setup-form").reset();
+    applyServerData(data);
+    enterApp(data.user);
   } catch (error) {
     errorElement.textContent = error.message || "Could not create the master account.";
   }
@@ -651,16 +694,48 @@ document.querySelector("#login-form").addEventListener("submit", async (event) =
   const button = event.currentTarget.querySelector('button[type="submit"]');
   button.disabled = true;
   try {
-    const user = authData.users.find((item) => item.username.toLocaleLowerCase() === username);
-    const candidateHash = user ? await hashPassword(password, user.salt) : "";
-    if (!user || candidateHash !== user.passwordHash) {
-      errorElement.textContent = "The user ID or password is incorrect.";
-      return;
-    }
-    enterApp(user);
+    const request = await apiRequest("login-request", {
+      method: "POST",
+      csrf: false,
+      body: { username, password }
+    });
+    document.querySelector("#login-password").value = "";
+    errorElement.textContent = request.message;
+    const started = Date.now();
+    pendingApprovalTimer = setInterval(async () => {
+      if (Date.now() - started > 10 * 60 * 1000) {
+        clearInterval(pendingApprovalTimer);
+        pendingApprovalTimer = null;
+        button.disabled = false;
+        errorElement.textContent = "This sign-in request expired. Please sign in again.";
+        return;
+      }
+      try {
+        const status = await apiRequest("request-status", {
+          method: "POST",
+          csrf: false,
+          body: { requestId: request.requestId, requestToken: request.requestToken }
+        });
+        if (status.status === "approved") {
+          clearInterval(pendingApprovalTimer);
+          pendingApprovalTimer = null;
+          applyServerData(status);
+          enterApp(status.user);
+        } else if (status.status === "denied" || status.status === "expired") {
+          clearInterval(pendingApprovalTimer);
+          pendingApprovalTimer = null;
+          button.disabled = false;
+          errorElement.textContent = status.status === "denied" ? "The Master User denied this sign-in request." : "This sign-in request expired. Please sign in again.";
+        }
+      } catch (error) {
+        clearInterval(pendingApprovalTimer);
+        pendingApprovalTimer = null;
+        button.disabled = false;
+        errorElement.textContent = error.message || "Could not check the sign-in approval status.";
+      }
+    }, 3000);
   } catch (error) {
     errorElement.textContent = error.message || "Could not verify this account.";
-  } finally {
     button.disabled = false;
   }
 });
@@ -678,52 +753,26 @@ document.querySelector("#user-form").addEventListener("submit", async (event) =>
     showToast("Enter a name, valid user ID, and an available role.", true);
     return;
   }
-  if ((!existingUser && password.length < 10) || (password && password.length < 10)) {
-    showToast("Passwords must contain at least 10 characters.", true);
+  if ((!existingUser && password.length < 12) || (password && password.length < 12)) {
+    showToast("Passwords must contain at least 12 characters.", true);
     return;
   }
-  if (authData.users.some((user) => user.id !== userId && user.username.toLocaleLowerCase() === username.toLocaleLowerCase())) {
-    showToast("That user ID is already in use.", true);
-    return;
-  }
-  const previousAuthData = authData;
-  const updatedUsers = [...authData.users];
   try {
-    let updatedUser;
-    if (existingUser) {
-      updatedUser = { ...existingUser, name, role };
-      if (existingUser.id !== activeUser.id) updatedUser.username = username;
-      if (password) Object.assign(updatedUser, await createPasswordRecord(password));
-      const oldRole = existingUser.role;
-      if (oldRole === "Master User" && role !== "Master User" && !updatedUsers.some((user) => user.id !== existingUser.id && user.role === "Master User")) {
-        showToast("At least one Master User account must remain.", true);
-        return;
-      }
-      authData = { ...authData, users: updatedUsers.map((user) => user.id === userId ? updatedUser : user) };
-    } else {
-      const credentials = await createPasswordRecord(password);
-      updatedUser = { id: randomId(), name, username, role, ...credentials };
-      authData = { ...authData, users: [...updatedUsers, updatedUser] };
-    }
-    if (!persistAuthData()) {
-      authData = previousAuthData;
-      return;
-    }
-    if (updatedUser.id === activeUser.id) {
-      activeUser = updatedUser;
-      state.role = updatedUser.role;
-      if (updatedUser.role !== "Master User" && currentView === "users") currentView = "queue";
-    }
+    const result = await apiRequest("save-user", {
+      method: "POST",
+      body: { id: userId, name, username, role, password }
+    });
+    authData.users = result.users;
+    activeUser = authData.users.find((user) => user.id === activeUser.id) || activeUser;
+    state.role = activeUser.role;
+    if (activeUser.role !== "Master User" && currentView === "users") currentView = "queue";
     document.querySelector("#user-modal").close();
     render();
     showToast(existingUser ? "User account updated." : "User account created.");
-  } catch (error) {
-    authData = previousAuthData;
-    showToast(`Could not save this user: ${error.message || "password hashing failed"}.`, true);
-  }
+  } catch (error) { showToast(`Could not save this user: ${error.message || "server error"}.`, true); }
 });
 
-document.querySelector("#role-form").addEventListener("submit", (event) => {
+document.querySelector("#role-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!isMaster()) return;
   const originalName = document.querySelector("#role-original-name").value;
@@ -738,22 +787,27 @@ document.querySelector("#role-form").addEventListener("submit", (event) => {
     showToast("That role already exists.", true);
     return;
   }
-  const previousAuthData = authData;
+  const updatedRoles = [...authData.roles];
+  const extras = {};
   if (existingRole) {
-    authData = {
-      ...authData,
-      roles: authData.roles.map((role) => role.name === originalName ? { ...role, name } : role),
-      users: authData.users.map((user) => user.role === originalName ? { ...user, role: name } : user)
-    };
+    Object.assign(extras, { renameFrom: originalName, renameTo: name });
+    updatedRoles[updatedRoles.indexOf(existingRole)] = { ...existingRole, name };
   } else {
-    authData = { ...authData, roles: [...authData.roles, { name, stage, builtIn: false }] };
+    updatedRoles.push({ name, stage, builtIn: false });
   }
-  if (!persistAuthData()) {
-    authData = previousAuthData;
+  try {
+    const result = await apiRequest("save-roles", {
+      method: "POST",
+      body: { roles: updatedRoles, ...extras }
+    });
+    authData.roles = result.roles;
+    authData.users = result.users;
+  } catch (error) {
+    showToast(`Could not save roles: ${error.message || "server error"}.`, true);
     return;
   }
   if (existingRole && activeUser.role === originalName) {
-    activeUser = { ...activeUser, role: name };
+    activeUser = authData.users.find((user) => user.id === activeUser.id) || { ...activeUser, role: name };
     state.role = name;
   }
   document.querySelector("#role-modal").close();
@@ -777,18 +831,17 @@ document.querySelector("#user-table-body").addEventListener("click", (event) => 
       return;
     }
     if (!window.confirm(`Delete the account for ${user.name}?`)) return;
-    const previousAuthData = authData;
-    authData = { ...authData, users: authData.users.filter((item) => item.id !== user.id) };
-    if (!persistAuthData()) {
-      authData = previousAuthData;
-      return;
-    }
-    render();
-    showToast("User account deleted.");
+    apiRequest("delete-user", { method: "POST", body: { id: user.id } }).then((result) => {
+      authData.users = result.users;
+      render();
+      showToast("User account deleted.");
+    }).catch((error) => {
+      showToast(`Could not delete user: ${error.message || "server error"}.`, true);
+    });
   }
 });
 
-document.querySelector("#role-card-grid").addEventListener("click", (event) => {
+document.querySelector("#role-card-grid").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-role-action]");
   if (!button || !isMaster()) return;
   const role = authData.roles.find((item) => item.name === button.dataset.roleName);
@@ -806,10 +859,16 @@ document.querySelector("#role-card-grid").addEventListener("click", (event) => {
     showToast("A built-in role or a role assigned to a user cannot be removed.", true);
     return;
   }
-  const previousAuthData = authData;
-  authData = { ...authData, roles: authData.roles.filter((item) => item.name !== role.name) };
-  if (!persistAuthData()) {
-    authData = previousAuthData;
+  try {
+    const updatedRoles = authData.roles.filter((item) => item.name !== role.name);
+    const result = await apiRequest("save-roles", {
+      method: "POST",
+      body: { roles: updatedRoles, deleteRole: role.name }
+    });
+    authData.roles = result.roles;
+    authData.users = result.users;
+  } catch (error) {
+    showToast(`Could not remove role: ${error.message || "server error"}.`, true);
     return;
   }
   render();
@@ -856,17 +915,22 @@ async function uploadRequiredDocument(event) {
   const metadata = { id, name: file.name, size: file.size, type: file.type || "application/octet-stream", uploadedBy: currentUserName(), uploadedByRole: state.role, uploadedAt: nowTimestamp() };
   const existingFile = bill.requiredDocumentFiles?.[document.id];
   let cleanupError = null;
+  let storedDocument;
   try {
-    await saveDocumentFile({ ...metadata, billId: bill.id, requiredDocumentId: document.id, blob: file });
+    storedDocument = await saveDocumentFile({ ...metadata, billId: bill.id, requiredDocumentId: document.id, blob: file });
   } catch (error) {
     showToast(`Could not store ${file.name}: ${error.message || "browser storage error"}.`, true);
     input.value = "";
     return;
   }
   bill.requiredDocumentFiles ||= {};
-  bill.requiredDocumentFiles[document.id] = metadata;
+  bill.requiredDocumentFiles[document.id] = storedDocument;
   addActivity(bill, `Required document uploaded · ${document.name}`, `${file.name} uploaded by ${state.role}.`);
-  persist();
+  if (!await persist()) {
+    try { await deleteDocumentFile(storedDocument.id); }
+    catch (error) { showToast(`Could not clean up the unsaved upload: ${error.message || "server error"}.`, true); }
+    return;
+  }
   if (existingFile) {
     try {
       await deleteDocumentFile(existingFile.id);
@@ -923,7 +987,7 @@ async function openDocumentPreview(bill, fileName, documentId, documentLabel, do
       frame.innerHTML = `<div class="document-preview-empty">${escapeHtml(error.message || "Could not load document preview.")}</div>`;
     }
   } else {
-    const previewHtml = `<html><head><title>${escapeHtml(documentLabel || fileName)}</title><style>body{font-family:Arial,sans-serif;margin:42px;color:#273932}h1{font-size:24px;border-bottom:1px solid #dfe7e2;padding-bottom:12px}.meta{color:#728078;font-size:14px}.body{margin-top:30px;line-height:1.7}.stamp{margin-top:40px;padding:12px;border:1px solid #dfe7e2;background:#f7faf8}</style></head><body><h1>${escapeHtml(documentLabel || fileName)}</h1><p class="meta">${escapeHtml(documentMeta || "")}</p><div class="body">KBP E-Office supporting bill document.<br>Bill reference: ${escapeHtml(bill.id)}<br>Client: ${escapeHtml(bill.vendor)}<br>Invoice: ${escapeHtml(bill.invoice)}</div><div class="stamp">Prototype document preview · Recorded bill file</div></body></html>`;
+    const previewHtml = `<html><head><title>${escapeHtml(documentLabel || fileName)}</title><style>body{font-family:Arial,sans-serif;margin:42px;color:#273932}h1{font-size:24px;border-bottom:1px solid #dfe7e2;padding-bottom:12px}.meta{color:#728078;font-size:14px}.body{margin-top:30px;line-height:1.7}.stamp{margin-top:40px;padding:12px;border:1px solid #dfe7e2;background:#f7faf8}</style></head><body><h1>${escapeHtml(documentLabel || fileName)}</h1><p class="meta">${escapeHtml(documentMeta || "")}</p><div class="body">KBP E-Office supporting bill document.<br>Bill reference: ${escapeHtml(bill.id)}<br>Client: ${escapeHtml(bill.vendor)}<br>Invoice: ${escapeHtml(bill.invoice)}</div><div class="stamp">Server-stored bill document</div></body></html>`;
     frame.innerHTML = `<iframe title="${escapeHtml(documentLabel || fileName)} preview" srcdoc="${escapeHtml(previewHtml)}"></iframe>`;
   }
   modal.showModal();
@@ -958,7 +1022,7 @@ function openMasterEdit(bill) {
   document.querySelector("#master-edit-modal").showModal();
 }
 
-document.querySelector("#save-master-edit").addEventListener("click", () => {
+document.querySelector("#save-master-edit").addEventListener("click", async () => {
   const bill = getBill();
   const vendor = document.querySelector("#edit-vendor").value.trim();
   const invoice = document.querySelector("#edit-invoice").value.trim();
@@ -974,28 +1038,25 @@ document.querySelector("#save-master-edit").addEventListener("click", () => {
   bill.stage = Number(document.querySelector("#edit-stage").value);
   bill.status = document.querySelector("#edit-status").value;
   addActivity(bill, "Master record edit", `Bill record edited by Master User · ${state.role}.`);
-  persist();
+  if (!await persist()) return;
   document.querySelector("#master-edit-modal").close();
   render();
   showToast("Bill record updated by Master User.");
 });
 
-document.querySelector("#confirm-master-delete").addEventListener("click", () => {
+document.querySelector("#confirm-master-delete").addEventListener("click", async () => {
   const bill = getBill();
   if (!bill || !isMaster()) return;
   const billId = bill.id;
-  const documentIds = [...(bill.uploadedDocuments || []).map((file) => file.id), ...Object.values(bill.requiredDocumentFiles || {}).map((file) => file.id)];
-  Promise.all(documentIds.map((id) => deleteDocumentFile(id).catch(() => null))).finally(() => {
-    state.bills = state.bills.filter((item) => item.id !== billId);
-    selectedId = state.bills[0]?.id || null;
-    persist();
-    document.querySelector("#master-delete-modal").close();
-    render();
-    showToast("Bill record deleted.");
-  });
+  state.bills = state.bills.filter((item) => item.id !== billId);
+  selectedId = state.bills[0]?.id || null;
+  if (!await persist()) return;
+  document.querySelector("#master-delete-modal").close();
+  render();
+  showToast("Bill record and server-stored documents deleted.");
 });
 
-function handleAction(action, file, documentId, button) {
+async function handleAction(action, file, documentId, button) {
   const bill = getBill();
   if (action === "copy") {
     navigator.clipboard?.writeText(bill.id).then(() => showToast("Bill reference copied.")).catch(() => showToast(bill.id));
@@ -1008,25 +1069,30 @@ function handleAction(action, file, documentId, button) {
   }
   if (action === "download-comments") { downloadComments(bill); return; }
   if (action === "download-bill-file") { downloadBillFile(bill, documentId); return; }
-  if (action === "download-bill-file") { downloadBillFile(bill, eventDocumentId(file)); return; }
   if (action === "edit-bill" && isMaster()) { openMasterEdit(bill); return; }
   if (action === "delete-bill" && isMaster()) { document.querySelector("#master-delete-modal").showModal(); return; }
   if (action === "delete-comment" && isMaster()) {
     const index = Number(button?.dataset.commentIndex);
     if (Number.isInteger(index) && bill.comments[index]) {
       bill.comments.splice(index, 1);
-      persist(); renderDetail(); showToast("Comment deleted.");
+      if (await persist()) { renderDetail(); showToast("Comment deleted."); }
     }
     return;
   }
   if (action === "delete-document" && isMaster() && documentId) {
-    deleteDocumentFile(documentId).then(() => {
-      bill.uploadedDocuments = (bill.uploadedDocuments || []).filter((item) => item.id !== documentId);
-      const requiredDocumentFiles = Object.fromEntries(Object.entries(bill.requiredDocumentFiles || {}).filter(([, file]) => file.id !== documentId));
-      if (Object.keys(requiredDocumentFiles).length) bill.requiredDocumentFiles = requiredDocumentFiles;
-      else delete bill.requiredDocumentFiles;
-      persist(); renderDetail(); showToast("Uploaded document deleted.");
-    }).catch((error) => showToast(`Could not delete document: ${error.message || "storage error"}.`, true));
+    bill.uploadedDocuments = (bill.uploadedDocuments || []).filter((item) => item.id !== documentId);
+    const requiredDocumentFiles = Object.fromEntries(Object.entries(bill.requiredDocumentFiles || {}).filter(([, file]) => file.id !== documentId));
+    if (Object.keys(requiredDocumentFiles).length) bill.requiredDocumentFiles = requiredDocumentFiles;
+    else delete bill.requiredDocumentFiles;
+    if (!await persist()) return;
+    try {
+      await deleteDocumentFile(documentId);
+      renderDetail();
+      showToast("Uploaded document deleted.");
+    } catch (error) {
+      renderDetail();
+      showToast(`Document was removed from the bill, but server cleanup failed: ${error.message || "server error"}.`, true);
+    }
     return;
   }
   if (action === "delete-document" && isMaster()) {
@@ -1034,7 +1100,7 @@ function handleAction(action, file, documentId, button) {
     if (Number.isInteger(documentIndex)) {
       bill.hiddenDocuments ||= [];
       if (!bill.hiddenDocuments.includes(documentIndex)) bill.hiddenDocuments.push(documentIndex);
-      persist(); renderDetail(); showToast("Supporting document deleted.");
+      if (await persist()) { renderDetail(); showToast("Supporting document deleted."); }
     }
     return;
   }
@@ -1080,9 +1146,11 @@ document.querySelector("#confirm-action-comment").addEventListener("click", asyn
     return;
   }
   modal.close();
-  if (action === "forward") forwardBill(bill, note, attachments);
-  else if (action === "resolve-change") resolveChangeRequest(bill, note, attachments);
-  else if (action === "send-returner") sendReturnedToSender(bill, note, attachments);
+  let saved = true;
+  if (action === "forward") saved = await forwardBill(bill, note, attachments);
+  else if (action === "resolve-change") saved = await resolveChangeRequest(bill, note, attachments);
+  else if (action === "send-returner") saved = await sendReturnedToSender(bill, note, attachments);
+  if (!saved) await cleanupActionAttachments(attachments);
 });
 
 function openChangeRequestDialog(bill) {
@@ -1123,14 +1191,17 @@ document.querySelector("#confirm-change-request").addEventListener("click", asyn
   bill.changeRequest = { requestedByStage: requestingStage, requestedByRole: requesterRole, requestedByName: currentUserName(), targetStage, assignedTo: reviewer, purpose, returnToStatus, note: reason, requestedAt: nowTimestamp() };
   bill.comments.unshift({ initials: currentUserName().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), name: currentUserName(), role: requesterRole, time: nowTimestamp(), text: `${purpose} requested from ${getStageLabel(targetStage)}: ${reason}`, attachments, avatarClass: "avatar-olive" });
   addActivity(bill, `${purpose} requested from ${getStageLabel(targetStage)}`, reason);
-  persist();
+  if (!await persist()) {
+    await cleanupActionAttachments(attachments);
+    return;
+  }
   document.querySelector("#request-change-modal").close();
   currentView = "all";
   render();
   showToast(`Change request sent to ${getStageLabel(targetStage)} · ${reviewer}.`);
 });
 
-function resolveChangeRequest(bill, providedNote, attachments = []) {
+async function resolveChangeRequest(bill, providedNote, attachments = []) {
   const request = bill.changeRequest;
   if (!request) { showToast("This bill has no active change request.", true); return; }
   const note = providedNote?.trim() || "";
@@ -1141,10 +1212,11 @@ function resolveChangeRequest(bill, providedNote, attachments = []) {
   bill.status = request.returnToStatus === "returned" ? "returned" : "pending";
   request.resolvedAt = nowTimestamp();
   addActivity(bill, `Change completed; sent back to ${requesterRole}`, note || `Requested correction completed by ${state.role}.`);
-  persist();
+  if (!await persist()) return false;
   currentView = "all";
   render();
   showToast(`Bill sent back to ${requesterRole} to continue review.`);
+  return true;
 }
 
 function downloadComments(bill) {
@@ -1205,7 +1277,7 @@ function downloadComments(bill) {
   showToast(`Downloaded Word comments and observations with ${records.length} chronological entries.`);
 }
 
-function sendReturnedToSender(bill, providedNote, attachments = []) {
+async function sendReturnedToSender(bill, providedNote, attachments = []) {
   const request = getReturnRequest(bill);
   const note = providedNote?.trim() || "";
   const returnerStage = request.returnedByStage;
@@ -1216,13 +1288,14 @@ function sendReturnedToSender(bill, providedNote, attachments = []) {
   bill.stage = returnerStage;
   bill.status = "pending";
   addActivity(bill, `Corrections completed; sent to ${returnerRole}`, note || `Correction completed by ${state.role}; bill returned to the officer who requested changes.`);
-  persist();
+  if (!await persist()) return false;
   currentView = "all";
   render();
   showToast(`Bill sent to ${request.returnedByName || returnerRole} to continue approval.`);
+  return true;
 }
 
-function forwardBill(bill, providedNote, attachments = []) {
+async function forwardBill(bill, providedNote, attachments = []) {
   const note = providedNote?.trim() || "";
   const next = bill.stage + 1;
   const previousStage = getStageLabel(bill.stage);
@@ -1231,7 +1304,8 @@ function forwardBill(bill, providedNote, attachments = []) {
     bill.status = "completed";
     addActivity(bill, "Approval chain completed", note || `Approval route completed at ${getStageLabel(bill.stage)}.`);
     bill.comments.unshift({ initials: currentUserName().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), name: currentUserName(), role: state.role, time: nowTimestamp(), text: note, attachments, avatarClass: "avatar-olive" });
-    persist(); render(); showToast("Bill approval chain completed."); return;
+    if (!await persist()) return false;
+    render(); showToast("Bill approval chain completed."); return true;
   }
   bill.stage = next;
   bill.status = "pending";
@@ -1239,9 +1313,10 @@ function forwardBill(bill, providedNote, attachments = []) {
   bill.returnReason = undefined;
   bill.comments.unshift({ initials: currentUserName().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), name: currentUserName(), role: state.role, time: nowTimestamp(), text: note, attachments, avatarClass: "avatar-olive" });
   addActivity(bill, `Forwarded to ${getStageLabel(next)}`, note || `${previousStage} scrutiny completed. Bill forwarded for further review.`);
-  persist();
+  if (!await persist()) return false;
   render();
   showToast(`Bill forwarded to ${getStageLabel(next)}.`);
+  return true;
 }
 
 function openReturnDialog(bill) {
@@ -1277,7 +1352,10 @@ document.querySelector("#confirm-return").addEventListener("click", async () => 
   bill.comments.unshift({ initials: currentUserName().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), name: currentUserName(), role: state.role, time: nowTimestamp(), text: reason, attachments, avatarClass: "avatar-olive" });
   addActivity(bill, `Returned to ${getStageLabel(target)}`, reason);
   bill.activity[0].detail = `Returned from ${getStageLabel(previousStage)} for correction. ${reason}`;
-  persist();
+  if (!await persist()) {
+    await cleanupActionAttachments(attachments);
+    return;
+  }
   document.querySelector("#return-modal").close();
   currentView = "returned";
   render();
@@ -1285,7 +1363,7 @@ document.querySelector("#confirm-return").addEventListener("click", async () => 
 });
 
 document.querySelector("#new-bill-button").addEventListener("click", () => document.querySelector("#new-bill-modal").showModal());
-document.querySelector("#new-bill-form").addEventListener("submit", (event) => {
+document.querySelector("#new-bill-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const vendor = document.querySelector("#new-vendor").value.trim();
   const amount = Number(document.querySelector("#new-amount").value);
@@ -1295,7 +1373,7 @@ document.querySelector("#new-bill-form").addEventListener("submit", (event) => {
   state.bills.unshift(bill);
   selectedId = id;
   currentView = "all";
-  persist();
+  if (!await persist()) return;
   event.target.reset();
   document.querySelector("#new-bill-modal").close();
   render();
@@ -1328,7 +1406,20 @@ document.querySelectorAll(".segment").forEach((button) => button.addEventListene
   renderList();
 }));
 document.querySelector("#sort-button").addEventListener("click", (event) => { sortNewest = !sortNewest; event.currentTarget.innerHTML = `${sortNewest ? "Newest" : "Oldest"} first <span>⌄</span>`; renderList(); });
-document.querySelector("#refresh-button").addEventListener("click", () => { render(); showToast("Bill register refreshed."); });
+document.querySelector("#refresh-button").addEventListener("click", async () => {
+  const view = currentView;
+  try {
+    await stateSaveQueue;
+    const data = await apiRequest("session");
+    applyServerData(data);
+    currentView = view;
+    selectedId = state.bills.find((bill) => bill.id === selectedId)?.id || state.bills[0]?.id;
+    render();
+    showToast("The bill register was refreshed from the server.");
+  } catch (error) {
+    showToast(`Could not refresh the server register: ${error.message || "server error"}.`, true);
+  }
+});
 document.querySelector("#filter-button").addEventListener("click", () => { urgencyFilter = urgencyFilter === "urgent" ? "all" : "urgent"; document.querySelectorAll(".segment").forEach((segment) => segment.classList.toggle("active", segment.dataset.urgency === urgencyFilter)); renderList(); });
 document.querySelector("#export-button").addEventListener("click", () => {
   const rows = [["Bill reference", "Client", "Invoice", "Amount (INR)", "Stage", "Status"], ...state.bills.map((bill) => [bill.id, bill.vendor, bill.invoice, bill.amount, getStageLabel(bill.stage), bill.status])];

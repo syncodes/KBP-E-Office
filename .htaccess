@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<FilesMatch "^(config\.php|\.htaccess)$">
+  Require all denied
+</FilesMatch>
