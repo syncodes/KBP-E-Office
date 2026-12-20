@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=4" />
-    <script src="app.js?v=4" defer></script>
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <script src="app.js?v=5" defer></script>
   </head>
   <body>
     <main class="auth-screen" id="auth-screen" hidden>
@@ -61,9 +61,9 @@
 
         <div class="nav-label">WORKSPACE</div>
         <nav class="primary-nav" aria-label="Main navigation">
-          <button class="nav-item active" data-view="queue"><span class="nav-icon">▤</span><span>My queue</span><span class="nav-count" id="queue-count">4</span></button>
+          <button class="nav-item active" data-view="queue"><span class="nav-icon">▤</span><span>My queue</span><span class="nav-count" id="queue-count">0</span></button>
           <button class="nav-item" data-view="all"><span class="nav-icon">▧</span><span>All bills</span></button>
-          <button class="nav-item" data-view="returned"><span class="nav-icon">↶</span><span>Returned for changes</span><span class="nav-count warn-count" id="returned-count">1</span></button>
+          <button class="nav-item" data-view="returned"><span class="nav-icon">↶</span><span>Returned for changes</span><span class="nav-count warn-count" id="returned-count">0</span></button>
           <button class="nav-item" data-view="completed"><span class="nav-icon">✓</span><span>Completed</span></button>
         </nav>
 
@@ -75,10 +75,9 @@
         </nav>
 
         <div class="sidebar-bottom">
-          <div class="help-card"><span class="help-mark">?</span><div><strong>Need a hand?</strong><small>Open the process guide</small></div><span class="help-arrow">↗</span></div>
           <button class="profile-button" id="profile-button">
-            <span class="avatar avatar-olive">AS</span>
-            <span class="profile-copy"><strong>Arun Sinha</strong><small>Reval Desk · Finance</small></span>
+            <span class="avatar avatar-olive">KB</span>
+            <span class="profile-copy"><strong>Not signed in</strong><small>Sign in to begin</small></span>
             <span class="chevron">⌄</span>
           </button>
         </div>
@@ -90,9 +89,8 @@
           <div class="breadcrumb"><span>Finance</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">My queue</strong></div>
           <div class="topbar-actions">
             <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search bills, clients, references" /><kbd>⌘ K</kbd></label>
-            <button class="icon-button notification-button" aria-label="Notifications"><span>♧</span><i></i></button>
             <span class="topbar-divider"></span>
-            <div class="role-switch"><span class="role-dot"></span><span><small>SIGNED IN AS</small><strong id="current-role">REVAL DESK</strong></span></div>
+            <div class="role-switch"><span class="role-dot"></span><span><small>SIGNED IN AS</small><strong id="current-role">SIGNED OUT</strong></span></div>
             <button class="button button-secondary logout-button" id="logout-button">Sign out</button>
           </div>
         </header>
@@ -112,21 +110,21 @@
           </section>
 
           <section class="metrics" aria-label="Bill summary">
-            <article class="metric metric-emphasis"><div class="metric-top"><span>AWAITING YOUR REVIEW</span><span class="metric-icon icon-amber">◷</span></div><div class="metric-value" id="metric-pending">04</div><div class="metric-foot"><span class="metric-dot amber-dot"></span> Assigned to your desk</div></article>
-            <article class="metric"><div class="metric-top"><span>IN PROCESS</span><span class="metric-icon icon-teal">↗</span></div><div class="metric-value">18</div><div class="metric-foot"><span class="metric-trend">+3</span> from last month</div></article>
-            <article class="metric"><div class="metric-top"><span>RETURNED FOR CHANGES</span><span class="metric-icon icon-red">↶</span></div><div class="metric-value" id="metric-returned">01</div><div class="metric-foot">Returned to an earlier desk</div></article>
+            <article class="metric metric-emphasis"><div class="metric-top"><span>AWAITING YOUR REVIEW</span><span class="metric-icon icon-amber">◷</span></div><div class="metric-value" id="metric-pending">00</div><div class="metric-foot"><span class="metric-dot amber-dot"></span> Assigned to your desk</div></article>
+            <article class="metric"><div class="metric-top"><span>IN PROCESS</span><span class="metric-icon icon-teal">↗</span></div><div class="metric-value" id="metric-in-process">00</div><div class="metric-foot">Active bills awaiting completion</div></article>
+            <article class="metric"><div class="metric-top"><span>RETURNED FOR CHANGES</span><span class="metric-icon icon-red">↶</span></div><div class="metric-value" id="metric-returned">00</div><div class="metric-foot">Returned to an earlier desk</div></article>
           </section>
 
           <section class="work-area">
             <div class="queue-panel">
               <div class="section-heading queue-heading">
-                <div><h2 id="list-title">Assigned to me</h2><p><span id="visible-count">4</span> bills · sorted by latest activity</p></div>
+                <div><h2 id="list-title">Assigned to me</h2><p><span id="visible-count">0</span> bills · sorted by latest activity</p></div>
                 <button class="icon-button filter-button" id="filter-button" aria-label="Filter bills" title="Filter bills">≡</button>
               </div>
               <div class="list-toolbar">
                 <div class="segmented" role="group" aria-label="Filter by urgency">
-                  <button class="segment active" data-urgency="all">All <span id="all-segment-count">3</span></button>
-                  <button class="segment" data-urgency="urgent">Urgent <span class="segment-alert">1</span></button>
+                  <button class="segment active" data-urgency="all">All <span id="all-segment-count">0</span></button>
+                  <button class="segment" data-urgency="urgent">Urgent <span class="segment-alert" id="urgent-segment-count">0</span></button>
                 </div>
                 <button class="sort-button" id="sort-button">Newest first <span>⌄</span></button>
               </div>
@@ -254,7 +252,7 @@
         <h2>Create a bill record</h2>
         <p class="modal-intro">New bills start at Dispatch and move through HR, Surveyor, and Purchase Incharge in order.</p>
         <div class="form-grid">
-          <div class="field-group"><label class="field-label" for="new-vendor">Client name <span class="required-mark">*</span></label><input id="new-vendor" class="form-control" required placeholder="e.g. Eastern Coal Handling" /></div>
+          <div class="field-group"><label class="field-label" for="new-vendor">Client name <span class="required-mark">*</span></label><input id="new-vendor" class="form-control" required placeholder="Enter client name" /></div>
           <div class="field-group"><label class="field-label" for="new-amount">Bill amount (₹) <span class="required-mark">*</span></label><input id="new-amount" class="form-control" required type="number" min="1" placeholder="0.00" /></div>
           <div class="field-group"><label class="field-label" for="new-reference">Invoice / bill reference <span class="required-mark">*</span></label><input id="new-reference" class="form-control" required placeholder="INV/2026/0000" /></div>
         </div>

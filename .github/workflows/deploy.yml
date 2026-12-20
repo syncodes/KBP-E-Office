@@ -29,10 +29,30 @@ jobs:
         with:
           enablement: true
 
-      - name: Upload site
+      - name: Prepare production redirect
+        shell: bash
+        run: |
+          mkdir -p public
+          cat > public/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="robots" content="noindex">
+              <meta http-equiv="refresh" content="0;url=https://stoic-darkseagreen-dinosaur-82.hostingersite.com/">
+              <title>KBP E-Office</title>
+              <script>window.location.replace("https://stoic-darkseagreen-dinosaur-82.hostingersite.com/");</script>
+            </head>
+            <body>
+              <p>KBP E-Office has moved to <a href="https://stoic-darkseagreen-dinosaur-82.hostingersite.com/">the secure hosted site</a>.</p>
+            </body>
+          </html>
+          EOF
+
+      - name: Upload production redirect
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: public
 
       - name: Deploy
         id: deployment

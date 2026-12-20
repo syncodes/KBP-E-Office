@@ -31,20 +31,17 @@ const REQUIRED_DOCUMENTS = [
 ];
 const ROLE_TO_STAGE = { "Dispatch": 0, "HR": 1, "Surveyor": 2, "Purchase Incharge": 3, "HOD (Bill)": 4, "Reval Desk": 5, "PMX": 6, "GM (F)": 7, "KT MPL": 8, "VP (O)": 9, "Project Officer": 10, "Colliery Surveyor": 11, "Manager": 12, "Unit Finance": 13, "Area Survey Officer": 14, "SO Mining": 15, "Area Finance": 16 };
 const DEFAULT_ROLES = [{ name: "Master User", stage: null, builtIn: true }, ...Object.entries(ROLE_TO_STAGE).map(([name, stage]) => ({ name, stage, builtIn: true }))];
-const STAGE_REVIEWERS = ["A. Mishra", "N. Rao", "S. Mehta", "R. Kumar", "P. Das", "Arun Sinha", "M. Khanna", "S. Verma", "R. Nair", "V. Rao", "Project Officer", "Colliery Surveyor", "Manager", "Unit Finance", "Area Survey Officer", "SO Mining", "Area Finance"];
-const seedBills = [
-  { id: "KEP/26-27/0418", vendor: "Eastern Coal Handling Pvt. Ltd.", amount: 1248650, invoice: "ECH/INV/2026/1184", workOrder: "WO/KBP/24-25/083", period: "01–15 Dec 2026", received: "Today, 10:42 AM", age: "2h ago", stage: 5, priority: "Urgent", status: "pending", gst: "18% · ₹1,90,471", department: "Coal Handling Plant", costCentre: "KBP-CHP-04", poValue: "₹38,40,000", priorPaid: "₹26,10,000", quantity: "842.60 MT", rate: "₹1,482 / MT", taxInvoice: "ECH_INV_1184.pdf", measurement: "MBook_Dec_01-15.pdf", dispatch: "Dispatch_Slip_4418.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/24-25/083 · valid through Mar 2027", done: true }, { label: "Quantity reconciliation", detail: "842.60 MT · dispatch slips attached", done: true }, { label: "Tax invoice & GST details", detail: "GSTIN verified · tax breakup matches", done: true }, { label: "Measurement book certification", detail: "Surveyor sign-off recorded", done: true }, { label: "Budget head confirmation", detail: "Finance allocation check required", done: false }], comments: [{ initials: "RK", name: "R. Kumar", role: "Purchase Incharge", time: "Today, 9:18 AM", text: "Rate verified against the current contract. Please confirm the budget head before forwarding." }, { initials: "SM", name: "S. Mehta", role: "Surveyor", time: "Yesterday, 4:32 PM", text: "Measured quantity of 842.60 MT matches the weighbridge slips and site register." }], activity: [{ stage: "Bill received at Reval Desk", detail: "Forwarded by HOD (Bill) for rate and financial scrutiny.", actor: "HOD (Bill) · P. Das", time: "Today, 10:42 AM", done: true }, { stage: "HOD (Bill) review completed", detail: "Cross-functional inputs consolidated for finance verification.", actor: "HOD (Bill) · P. Das", time: "Today, 9:55 AM", done: true }, { stage: "Quantity certified", detail: "Survey quantity matched with the attached measurement book.", actor: "Surveyor · S. Mehta", time: "Yesterday, 4:32 PM", done: true }, { stage: "Rate confirmed", detail: "Rate checked against the active purchase order.", actor: "Purchase Incharge · R. Kumar", time: "Yesterday, 2:08 PM", done: true }] },
-  { id: "KEP/26-27/0416", vendor: "Bharat Industrial Fuels Ltd.", amount: 896420, invoice: "BIF/2026-27/076", workOrder: "WO/KBP/25-26/019", period: "01–30 Nov 2026", received: "Today, 9:05 AM", age: "3h ago", stage: 5, priority: "Normal", status: "pending", gst: "18% · ₹1,36,740", department: "Plant & Equipment", costCentre: "KBP-PLT-02", poValue: "₹22,75,000", priorPaid: "₹12,48,000", quantity: "604.33 KL", rate: "₹1,248 / KL", taxInvoice: "BIF_076_TaxInvoice.pdf", measurement: "Fuel_Consumption_Nov.pdf", dispatch: "Tank_Receipt_Log.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/25-26/019 · active contract", done: true }, { label: "Quantity reconciliation", detail: "604.33 KL · tank log reconciled", done: true }, { label: "Tax invoice & GST details", detail: "Invoice details verified", done: true }, { label: "Measurement book certification", detail: "Plant log certified by site in-charge", done: true }, { label: "Budget head confirmation", detail: "Allocation confirmed", done: true }], comments: [{ initials: "AM", name: "A. Mishra", role: "HOD (Bill)", time: "Today, 9:05 AM", text: "All supporting certificates are in place. Please complete final financial scrutiny." }], activity: [{ stage: "Bill received at Reval Desk", detail: "Forwarded by HOD (Bill) for final financial scrutiny.", actor: "HOD (Bill) · P. Das", time: "Today, 9:05 AM", done: true }, { stage: "Bill certified by Dispatch", detail: "Fuel receipt and plant log attached.", actor: "Dispatch · A. Mishra", time: "Yesterday, 3:10 PM", done: true }] },
-  { id: "KEP/26-27/0412", vendor: "North Star Logistics", amount: 452800, invoice: "NSL/INV/2916", workOrder: "WO/KBP/25-26/112", period: "November 2026", received: "Yesterday", age: "1d ago", stage: 5, priority: "Normal", status: "pending", gst: "5% · ₹21,562", department: "Rail Dispatch", costCentre: "KBP-RL-01", poValue: "₹8,60,000", priorPaid: "₹4,08,000", quantity: "1,240.00 MT", rate: "₹365 / MT", taxInvoice: "NSL_2916.pdf", measurement: "Rail_Movement_Nov.pdf", dispatch: "RR_Bundle_2916.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/25-26/112 · active contract", done: true }, { label: "Quantity reconciliation", detail: "1,240.00 MT · railway receipts matched", done: true }, { label: "Tax invoice & GST details", detail: "GST details verified", done: true }, { label: "Measurement book certification", detail: "Movement summary signed", done: true }, { label: "Budget head confirmation", detail: "Finance allocation check required", done: false }], comments: [], activity: [{ stage: "Bill received at Reval Desk", detail: "Forwarded by HOD (Bill) for verification.", actor: "HOD (Bill) · P. Das", time: "Yesterday, 4:48 PM", done: true }, { stage: "Dispatch quantity certified", detail: "Railway receipts reconciled against dispatch register.", actor: "Dispatch · A. Mishra", time: "Yesterday, 11:10 AM", done: true }] },
-  { id: "KEP/26-27/0398", vendor: "Mehta Equipment Services", amount: 238900, invoice: "MES/2026/885", workOrder: "WO/KBP/25-26/064", period: "October 2026", received: "18 Dec 2026", age: "3d ago", stage: 0, priority: "Normal", status: "returned", returnTarget: 0, returnReason: "Please attach the signed equipment downtime log and correct the service period on page 2.", gst: "18% · ₹36,442", department: "Heavy Equipment", costCentre: "KBP-HEM-07", poValue: "₹12,10,000", priorPaid: "₹7,20,000", quantity: "184.00 hours", rate: "₹1,300 / hr", taxInvoice: "MES_885.pdf", measurement: "Service_Log_Draft.pdf", dispatch: "Equipment_Entry.pdf", checks: [{ label: "Purchase order & rate contract", detail: "WO/KBP/25-26/064 · active contract", done: true }, { label: "Quantity reconciliation", detail: "Downtime log signature required", done: false }, { label: "Tax invoice & GST details", detail: "Service period correction required", done: false }, { label: "Measurement book certification", detail: "Pending corrected supporting record", done: false }, { label: "Budget head confirmation", detail: "Awaiting Dispatch review", done: false }], comments: [{ initials: "PD", name: "P. Das", role: "HOD (Bill)", time: "18 Dec, 3:16 PM", text: "Please attach the signed equipment downtime log and correct the service period on page 2." }], activity: [{ stage: "Returned to Dispatch", detail: "Bill sent back for supporting log and service-period correction.", actor: "HOD (Bill) · P. Das", time: "18 Dec, 3:16 PM", done: true }, { stage: "Bill received at HOD (Bill)", detail: "Cross-functional verification completed.", actor: "HOD (Bill) · P. Das", time: "18 Dec, 2:30 PM", done: true }] }
-];
+function emptyStageReviewers(count) {
+  return Array(count).fill("");
+}
 
 function loadApprovalRoute() {
-  return { names: DEFAULT_STAGES.slice(APPROVAL_STAGE_START), reviewers: STAGE_REVIEWERS.slice(APPROVAL_STAGE_START) };
+  const names = DEFAULT_STAGES.slice(APPROVAL_STAGE_START);
+  return { names, reviewers: emptyStageReviewers(names.length) };
 }
 const savedApprovalRoute = loadApprovalRoute();
 let STAGES = [...OPENING_STAGES, ...savedApprovalRoute.names];
-let stageReviewers = [...STAGE_REVIEWERS.slice(0, APPROVAL_STAGE_START), ...savedApprovalRoute.reviewers];
+let stageReviewers = emptyStageReviewers(DEFAULT_STAGES.length);
 let state = loadState();
 let authData = { users: [], roles: DEFAULT_ROLES.map((role) => ({ ...role })) };
 let activeUser = null;
@@ -108,13 +105,13 @@ function applyServerData(data) {
   const routeReviewers = Array.isArray(route.reviewers) ? route.reviewers : savedApprovalRoute.reviewers;
   if (routeNames.length === DEFAULT_STAGES.length - APPROVAL_STAGE_START) {
     STAGES = [...OPENING_STAGES, ...routeNames];
-    stageReviewers = [...STAGE_REVIEWERS.slice(0, APPROVAL_STAGE_START), ...routeReviewers];
+    stageReviewers = [...emptyStageReviewers(APPROVAL_STAGE_START), ...routeReviewers];
   }
   state.role = data.user?.role || state.role;
 }
 
 function loadState() {
-  return { bills: seedBills, role: "Reval Desk" };
+  return { bills: [], role: "" };
 }
 
 function persist() {
@@ -238,12 +235,19 @@ function visibleBills(ignoreUrgency = false) {
 
 function renderList() {
   const bills = visibleBills();
+  const queueCount = state.bills.filter(isMine).length;
+  const awaitingCount = state.bills.filter((bill) => bill.status !== "completed" && isMine(bill)).length;
+  const returnedCount = state.bills.filter((bill) => bill.status === "returned").length;
+  const inProcessCount = state.bills.filter((bill) => ["pending", "changes-requested"].includes(bill.status)).length;
+  const urgentCount = visibleBills(true).filter((bill) => bill.priority === "Urgent").length;
   document.querySelector("#all-segment-count").textContent = visibleBills(true).length;
   document.querySelector("#visible-count").textContent = bills.length;
-  document.querySelector("#queue-count").textContent = state.bills.filter(isMine).length;
-  document.querySelector("#returned-count").textContent = state.bills.filter((bill) => bill.status === "returned").length;
-  document.querySelector("#metric-pending").textContent = String(state.bills.filter(isMine).length).padStart(2, "0");
-  document.querySelector("#metric-returned").textContent = String(state.bills.filter((bill) => bill.status === "returned").length).padStart(2, "0");
+  document.querySelector("#queue-count").textContent = queueCount;
+  document.querySelector("#returned-count").textContent = returnedCount;
+  document.querySelector("#urgent-segment-count").textContent = urgentCount;
+  document.querySelector("#metric-pending").textContent = String(awaitingCount).padStart(2, "0");
+  document.querySelector("#metric-in-process").textContent = String(inProcessCount).padStart(2, "0");
+  document.querySelector("#metric-returned").textContent = String(returnedCount).padStart(2, "0");
   const statusText = (bill) => bill.status === "returned" ? "Returned for changes" : bill.status === "changes-requested" ? `Change requested · ${getStageLabel(bill.stage)}` : bill.status === "completed" ? "Approval completed" : `At ${getStageLabel(bill.stage)}`;
   document.querySelector("#bill-list").innerHTML = bills.length ? bills.map((bill) => `
     <button class="bill-row ${bill.id === selectedId ? "selected" : ""}" data-bill-id="${escapeHtml(bill.id)}" aria-pressed="${bill.id === selectedId}">
@@ -251,7 +255,9 @@ function renderList() {
       <span class="bill-vendor">${escapeHtml(bill.vendor)}</span>
       <span class="bill-row-bottom"><span>${escapeHtml(bill.invoice)}</span><strong>${money(bill.amount)}</strong></span>
       <span class="bill-stage"><i class="status-dot ${bill.status === "returned" ? "red" : bill.status === "completed" ? "green" : ""}"></i>${escapeHtml(statusText(bill))}${bill.priority === "Urgent" ? '<span class="priority-tag">URGENT</span>' : ""}</span>
-    </button>`).join("") : '<div class="detail-empty"><strong>No bills found</strong><p>Try a different search or queue filter.</p></div>';
+    </button>`).join("") : state.bills.length
+      ? '<div class="detail-empty"><strong>No matching bills</strong><p>Change the search or filter to see other bills.</p></div>'
+      : '<div class="detail-empty"><strong>No bills in the register yet</strong><p>Create a bill to begin the approval workflow.</p></div>';
   document.querySelectorAll(".bill-row").forEach((row) => row.addEventListener("click", () => {
     selectedId = row.dataset.billId;
     activeTab = "summary";
@@ -354,7 +360,9 @@ function renderDetail() {
   const bill = getBill();
   const panel = document.querySelector("#detail-panel");
   if (!bill) {
-    panel.innerHTML = '<div class="detail-empty"><strong>Select a bill to review</strong><p>Choose an item from the register.</p></div>';
+    panel.innerHTML = state.bills.length
+      ? '<div class="detail-empty"><strong>Select a bill to review</strong><p>Choose an item from the register.</p></div>'
+      : '<div class="detail-empty"><strong>No bill selected</strong><p>The register is empty. Create a bill to begin.</p></div>';
     return;
   }
   const statusPill = bill.status === "returned" ? '<span class="status-pill returned"><i class="status-dot red"></i> Returned for changes</span>' : bill.status === "changes-requested" ? `<span class="status-pill changes-requested"><i class="status-dot"></i> Change requested · ${escapeHtml(getStageLabel(bill.stage))}</span>` : bill.status === "completed" ? '<span class="status-pill complete"><i class="status-dot green"></i> Completed</span>' : `<span class="status-pill"><i class="status-dot"></i> In review · ${escapeHtml(getStageLabel(bill.stage))}</span>`;
