@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6f5" />
+    <title>KBP E-Office | Bill Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="auth-screen" id="auth-screen" hidden>
+      <section class="auth-card" aria-labelledby="auth-title">
+        <a class="brand auth-brand" href="#" aria-label="KBP E-Office">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span class="brand-copy"><strong>KBP</strong><small>E-OFFICE</small></span>
+        </a>
+        <div class="eyebrow"><span class="eyebrow-line"></span> SECURE WORKSPACE</div>
+        <h1 id="auth-title">Sign in to E-Office<span class="title-period">.</span></h1>
+        <p class="auth-intro" id="auth-intro">Use your assigned account to access the bill register.</p>
+        <form id="setup-form" hidden>
+          <label class="field-label" for="setup-name">Master user name <span class="required-mark">*</span></label>
+          <input class="form-control" id="setup-name" autocomplete="name" required />
+          <label class="field-label" for="setup-username">Master user ID <span class="required-mark">*</span></label>
+          <input class="form-control" id="setup-username" autocomplete="username" minlength="3" required />
+          <label class="field-label" for="setup-password">Create password <span class="required-mark">*</span></label>
+          <input class="form-control" id="setup-password" type="password" autocomplete="new-password" minlength="10" required />
+          <label class="field-label" for="setup-confirm-password">Confirm password <span class="required-mark">*</span></label>
+          <input class="form-control" id="setup-confirm-password" type="password" autocomplete="new-password" minlength="10" required />
+          <p class="auth-error" id="setup-error" role="alert"></p>
+          <button class="button button-primary auth-submit" type="submit">Create master account</button>
+        </form>
+        <form id="login-form" hidden>
+          <label class="field-label" for="login-username">User ID</label>
+          <input class="form-control" id="login-username" autocomplete="username" required />
+          <label class="field-label" for="login-password">Password</label>
+          <input class="form-control" id="login-password" type="password" autocomplete="current-password" required />
+          <p class="auth-error" id="login-error" role="alert"></p>
+          <button class="button button-primary auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="auth-notice">Prototype sign-in only. This browser-only version does not secure data on a server.</p>
+      </section>
+    </main>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="KBP E-Office home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span class="brand-copy"><strong>KBP</strong><small>E-OFFICE</small></span>
+        </a>
+
+        <div class="workspace-switcher">
+          <span class="workspace-icon">B</span>
+          <span><strong>Bill verification</strong><small>Finance workflow</small></span>
+          <span class="chevron">⌄</span>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="queue"><span class="nav-icon">▤</span><span>My queue</span><span class="nav-count" id="queue-count">4</span></button>
+          <button class="nav-item" data-view="all"><span class="nav-icon">▧</span><span>All bills</span></button>
+          <button class="nav-item" data-view="returned"><span class="nav-icon">↶</span><span>Returned for changes</span><span class="nav-count warn-count" id="returned-count">1</span></button>
+          <button class="nav-item" data-view="completed"><span class="nav-icon">✓</span><span>Completed</span></button>
+        </nav>
+
+        <div class="nav-label nav-label-spaced">MANAGE</div>
+        <nav class="primary-nav" aria-label="Management">
+          <button class="nav-item" data-view="reports"><span class="nav-icon">▥</span><span>Reports</span></button>
+          <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>Workflow settings</span></button>
+          <button class="nav-item master-nav-item" data-view="users" hidden><span class="nav-icon">♙</span><span>User management</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card"><span class="help-mark">?</span><div><strong>Need a hand?</strong><small>Open the process guide</small></div><span class="help-arrow">↗</span></div>
+          <button class="profile-button" id="profile-button">
+            <span class="avatar avatar-olive">AS</span>
+            <span class="profile-copy"><strong>Arun Sinha</strong><small>Reval Desk · Finance</small></span>
+            <span class="chevron">⌄</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu icon-button" id="mobile-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+          <div class="breadcrumb"><span>Finance</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">My queue</strong></div>
+          <div class="topbar-actions">
+            <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search bills, vendors, references" /><kbd>⌘ K</kbd></label>
+            <button class="icon-button notification-button" aria-label="Notifications"><span>♧</span><i></i></button>
+            <span class="topbar-divider"></span>
+            <div class="role-switch"><span class="role-dot"></span><span><small>SIGNED IN AS</small><strong id="current-role">REVAL DESK</strong></span></div>
+            <button class="button button-secondary logout-button" id="logout-button">Sign out</button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div id="workflow-view">
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> BILL CONTROL · FINANCE</div>
+              <h1 id="page-title">My queue<span class="title-period">.</span></h1>
+              <p id="page-description">Review, verify, and move bills through the approval chain.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button button-secondary" id="export-button"><span class="button-icon">↓</span> Export register</button>
+              <button class="button button-primary" id="new-bill-button"><span class="button-icon plus-icon">＋</span> New bill</button>
+            </div>
+          </section>
+
+          <section class="metrics" aria-label="Bill summary">
+            <article class="metric metric-emphasis"><div class="metric-top"><span>AWAITING YOUR REVIEW</span><span class="metric-icon icon-amber">◷</span></div><div class="metric-value" id="metric-pending">04</div><div class="metric-foot"><span class="metric-dot amber-dot"></span> Assigned to your desk</div></article>
+            <article class="metric"><div class="metric-top"><span>IN PROCESS</span><span class="metric-icon icon-teal">↗</span></div><div class="metric-value">18</div><div class="metric-foot"><span class="metric-trend">+3</span> from last month</div></article>
+            <article class="metric"><div class="metric-top"><span>RETURNED FOR CHANGES</span><span class="metric-icon icon-red">↶</span></div><div class="metric-value" id="metric-returned">01</div><div class="metric-foot">Returned to an earlier desk</div></article>
+          </section>
+
+          <section class="work-area">
+            <div class="queue-panel">
+              <div class="section-heading queue-heading">
+                <div><h2 id="list-title">Assigned to me</h2><p><span id="visible-count">4</span> bills · sorted by latest activity</p></div>
+                <button class="icon-button filter-button" id="filter-button" aria-label="Filter bills" title="Filter bills">≡</button>
+              </div>
+              <div class="list-toolbar">
+                <div class="segmented" role="group" aria-label="Filter by urgency">
+                  <button class="segment active" data-urgency="all">All <span id="all-segment-count">3</span></button>
+                  <button class="segment" data-urgency="urgent">Urgent <span class="segment-alert">1</span></button>
+                </div>
+                <button class="sort-button" id="sort-button">Newest first <span>⌄</span></button>
+              </div>
+              <div class="bill-list" id="bill-list" aria-label="Bills"></div>
+              <div class="list-footer"><span class="sync-dot"></span> Register synced just now <button id="refresh-button">Refresh ↻</button></div>
+            </div>
+
+            <section class="detail-panel" id="detail-panel" aria-live="polite"></section>
+          </section>
+          </div>
+
+          <section id="users-view" class="users-view" hidden>
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> MASTER USER · ACCESS CONTROL</div>
+                <h1>User management<span class="title-period">.</span></h1>
+                <p>Manage sign-in IDs, passwords, and the workflow roles available to your team.</p>
+              </div>
+              <div class="heading-actions">
+                <button class="button button-secondary" id="add-role-button">＋ Add role</button>
+                <button class="button button-primary" id="add-user-button">＋ Add user</button>
+              </div>
+            </div>
+            <div class="access-warning"><strong>Prototype access controls</strong><span>Accounts are stored in this browser only. Do not use real or sensitive passwords; server-side authentication is required before deployment.</span></div>
+            <section class="management-panel">
+              <div class="section-heading"><div><h2>Users</h2><p id="user-count">0 accounts</p></div></div>
+              <div class="management-table-wrap"><table class="management-table"><thead><tr><th>Name</th><th>User ID</th><th>Role</th><th>Actions</th></tr></thead><tbody id="user-table-body"></tbody></table></div>
+            </section>
+            <section class="management-panel roles-panel">
+              <div class="section-heading"><div><h2>Available roles</h2><p>Roles are assigned a workflow stage for bill review.</p></div></div>
+              <div class="role-card-grid" id="role-card-grid"></div>
+            </section>
+          </section>
+
+          <section id="route-settings-view" class="users-view" hidden>
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> MASTER USER · WORKFLOW CONFIGURATION</div>
+                <h1>Approval route<span class="title-period">.</span></h1>
+                <p>Rename approval stages and change their order.</p>
+              </div>
+              <div class="heading-actions">
+                <button class="button button-primary" id="save-route-settings">Save route</button>
+              </div>
+            </div>
+            <div class="access-warning"><strong>Route behavior</strong><span>Dispatch, HR, Surveyor, and Purchase Incharge are the fixed opening stages, in that order. HOD (Bill) follows; later approvals can be reordered. Saving preserves each bill’s current assigned stage and role assignments.</span></div>
+            <section class="management-panel">
+              <div class="section-heading"><div><h2>Stages after Purchase Incharge</h2><p>HOD (Bill) stays next; use the arrows to reorder later approvals.</p></div></div>
+              <div class="route-editor-list" id="approval-route-list"></div>
+            </section>
+          </section>
+
+          <footer class="page-footer"><span>KBP E-Office <span class="footer-dot">·</span> Bill control</span><span>Internal use only <span class="footer-dot">·</span> v1.0 prototype</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <dialog class="modal" id="return-modal">
+      <form method="dialog" id="return-form">
+        <div class="modal-top"><span class="modal-symbol return-symbol">↶</span><button class="modal-close" aria-label="Close">×</button></div>
+        <div class="eyebrow">WORKFLOW ACTION</div>
+        <h2>Return for changes</h2>
+        <p class="modal-intro">Send this bill back to an earlier desk. A clear note helps that desk resolve it quickly.</p>
+        <label class="field-label" for="return-target">Return to</label>
+        <select id="return-target" class="form-control"></select>
+        <label class="field-label" for="return-reason">Required correction note <span class="required-mark">*</span></label>
+        <textarea id="return-reason" class="form-control" rows="4" placeholder="Describe what needs to be corrected or attached..."></textarea>
+        <label class="field-label" for="return-attachments">Attach files (optional)</label>
+        <input id="return-attachments" class="form-control action-attachment-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png" multiple />
+        <div class="modal-actions"><button class="button button-secondary" value="cancel">Cancel</button><button type="button" class="button button-danger" id="confirm-return">Return bill</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="request-change-modal">
+      <form method="dialog" id="request-change-form">
+        <div class="modal-top"><span class="modal-symbol request-symbol">↗</span><button class="modal-close" aria-label="Close">×</button></div>
+        <div class="eyebrow">CROSS-DEPARTMENT REVIEW</div>
+        <h2 id="change-modal-title">Request a specific change</h2>
+        <p class="modal-intro" id="change-modal-intro">Route the bill to the desk that can make the required correction. Once done, it returns to your desk to continue the approval route.</p>
+        <label class="field-label" for="change-target">Department and assigned reviewer <span class="required-mark">*</span></label>
+        <select id="change-target" class="form-control" required></select>
+        <label class="field-label" for="change-purpose">Route purpose</label>
+        <select id="change-purpose" class="form-control"><option>Correction / noting</option><option>Approval</option><option>Noting / remarks</option></select>
+        <label class="field-label" for="change-reason">Change required <span class="required-mark">*</span></label>
+        <textarea id="change-reason" class="form-control" rows="4" maxlength="600" placeholder="Explain the specific correction this department needs to make..."></textarea>
+        <label class="field-label" for="change-attachments">Attach files (optional)</label>
+        <input id="change-attachments" class="form-control action-attachment-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png" multiple />
+        <div class="modal-actions"><button class="button button-secondary" value="cancel">Cancel</button><button type="button" class="button button-primary" id="confirm-change-request">Send request</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="action-comment-modal">
+      <form method="dialog" id="action-comment-form">
+        <div class="modal-top"><span class="modal-symbol new-symbol">✎</span><button class="modal-close" aria-label="Close" formnovalidate>×</button></div>
+        <div class="eyebrow">REQUIRED NOTING</div>
+        <h2 id="action-comment-title">Add a comment</h2>
+        <p class="modal-intro" id="action-comment-intro">Add an observation before completing this workflow action.</p>
+        <label class="field-label" for="action-comment">Comment / observation <span class="required-mark">*</span></label>
+        <textarea id="action-comment" class="form-control" rows="5" maxlength="600" placeholder="Write the comment or observation for this action..." required></textarea>
+        <label class="field-label" for="action-attachments">Attach files (optional)</label>
+        <input id="action-attachments" class="form-control action-attachment-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png" multiple />
+        <div class="modal-actions"><button class="button button-secondary" value="cancel" formnovalidate>Cancel</button><button type="button" class="button button-primary" id="confirm-action-comment">Confirm action</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal document-modal" id="document-preview-modal">
+      <div class="modal-top"><span class="modal-symbol new-symbol">▤</span><button class="modal-close" id="close-document-preview" aria-label="Close document preview">×</button></div>
+      <div class="eyebrow">DOCUMENT PREVIEW</div>
+      <h2 id="document-preview-title">Document</h2>
+      <p class="modal-intro" id="document-preview-meta"></p>
+      <div class="document-preview-frame" id="document-preview-frame">
+        <div class="document-preview-empty">Loading document preview...</div>
+      </div>
+      <div class="modal-actions"><button class="button button-secondary" id="close-document-preview-action" type="button">Close</button><button class="button button-primary" id="download-document-preview" type="button">Download ↓</button></div>
+    </dialog>
+
+    <dialog class="modal" id="new-bill-modal">
+      <form method="dialog" id="new-bill-form">
+        <div class="modal-top"><span class="modal-symbol new-symbol">＋</span><button class="modal-close" aria-label="Close">×</button></div>
+        <div class="eyebrow">BILL REGISTER</div>
+        <h2>Create a bill record</h2>
+        <p class="modal-intro">New bills start at Dispatch and move through HR, Surveyor, and Purchase Incharge in order.</p>
+        <div class="form-grid">
+          <div class="field-group"><label class="field-label" for="new-vendor">Vendor name <span class="required-mark">*</span></label><input id="new-vendor" class="form-control" required placeholder="e.g. Eastern Coal Handling" /></div>
+          <div class="field-group"><label class="field-label" for="new-amount">Bill amount (₹) <span class="required-mark">*</span></label><input id="new-amount" class="form-control" required type="number" min="1" placeholder="0.00" /></div>
+          <div class="field-group"><label class="field-label" for="new-reference">Invoice / bill reference <span class="required-mark">*</span></label><input id="new-reference" class="form-control" required placeholder="INV/2026/0000" /></div>
+        </div>
+        <div class="modal-actions"><button class="button button-secondary" value="cancel">Cancel</button><button type="submit" class="button button-primary">Create bill</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal compact-modal" id="user-modal">
+      <form id="user-form">
+        <div class="modal-top"><span class="modal-symbol role-symbol">♙</span><button class="modal-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+        <div class="eyebrow">MASTER USER</div>
+        <h2 id="user-modal-title">Add a user</h2>
+        <input id="user-record-id" type="hidden" />
+        <label class="field-label" for="user-name">Full name <span class="required-mark">*</span></label>
+        <input class="form-control" id="user-name" required />
+        <label class="field-label" for="user-username">User ID <span class="required-mark">*</span></label>
+        <input class="form-control" id="user-username" autocomplete="off" minlength="3" required />
+        <label class="field-label" for="user-role">Role <span class="required-mark">*</span></label>
+        <select class="form-control" id="user-role" required></select>
+        <label class="field-label" for="user-password">Password <span class="required-mark" id="user-password-required">*</span></label>
+        <input class="form-control" id="user-password" type="password" autocomplete="new-password" minlength="10" />
+        <small class="form-hint" id="user-password-hint">Use at least 10 characters.</small>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save user</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal compact-modal" id="role-modal">
+      <form id="role-form">
+        <div class="modal-top"><span class="modal-symbol role-symbol">◎</span><button class="modal-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+        <div class="eyebrow">MASTER USER</div>
+        <h2 id="role-modal-title">Add workflow role</h2>
+        <p class="modal-intro" id="role-modal-intro">Choose the workflow stage this role is responsible for reviewing.</p>
+        <input id="role-original-name" type="hidden" />
+        <label class="field-label" for="new-role-name">Role name <span class="required-mark">*</span></label>
+        <input class="form-control" id="new-role-name" required />
+        <label class="field-label" for="new-role-stage">Assigned workflow stage <span class="required-mark">*</span></label>
+        <select class="form-control" id="new-role-stage" required></select>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit" id="save-role-button">Add role</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="master-edit-modal">
+      <form method="dialog" id="master-edit-form">
+        <div class="modal-top"><span class="modal-symbol role-symbol">✎</span><button class="modal-close" aria-label="Close">×</button></div>
+        <div class="eyebrow">MASTER USER</div>
+        <h2>Edit bill record</h2>
+        <p class="modal-intro">Master edits are applied immediately to every bill field shown below.</p>
+        <div class="form-grid">
+          <div class="field-group"><label class="field-label" for="edit-vendor">Vendor name</label><input id="edit-vendor" class="form-control" required /></div>
+          <div class="field-group"><label class="field-label" for="edit-amount">Bill amount (₹)</label><input id="edit-amount" class="form-control" required type="number" min="0" /></div>
+          <div class="field-group"><label class="field-label" for="edit-invoice">Invoice / bill reference</label><input id="edit-invoice" class="form-control" required /></div>
+          <div class="field-group"><label class="field-label" for="edit-department">Department</label><input id="edit-department" class="form-control" /></div>
+          <div class="field-group"><label class="field-label" for="edit-stage">Current stage</label><select id="edit-stage" class="form-control"></select></div>
+          <div class="field-group"><label class="field-label" for="edit-status">Status</label><select id="edit-status" class="form-control"><option>pending</option><option>returned</option><option>changes-requested</option><option>completed</option></select></div>
+        </div>
+        <div class="modal-actions"><button class="button button-secondary" value="cancel">Cancel</button><button type="button" class="button button-primary" id="save-master-edit">Save changes</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal compact-modal" id="master-delete-modal">
+      <form method="dialog">
+        <div class="modal-top"><span class="modal-symbol return-symbol">!</span><button class="modal-close" aria-label="Close">×</button></div>
+        <div class="eyebrow">MASTER USER</div>
+        <h2>Delete bill record?</h2>
+        <p class="modal-intro">This permanently removes the bill, comments, activity, and browser-stored documents.</p>
+        <div class="modal-actions"><button class="button button-secondary" value="cancel">Cancel</button><button type="button" class="button button-danger" id="confirm-master-delete">Delete bill</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>
